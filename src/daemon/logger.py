@@ -11,17 +11,21 @@ _SECRET_WORDS = (r"(?:password|passwd|pwd|passphrase|secret|token|"
 
 # Forma clave=valor o clave: valor (por ejemplo DB_PASSWORD=abc, "token: xyz").
 _KEY_VALUE = re.compile(
-    rf"(?i)\b([\w.-]*{_SECRET_WORDS}[\w.-]*)\s*[=:]\s*(\"[^\"]*\"|'[^']*'|\S+)")
+    rf"(?i)\b([\w.-]*{_SECRET_WORDS}[\w.-]*)[\"']?\s*[=:]\s*(\"[^\"]*\"|'[^']*'|\S+)")
 # Forma de opción de línea de comandos: --password abc, --api-key abc.
 _FLAG_VALUE = re.compile(
     rf"(?i)(--?[\w-]*{_SECRET_WORDS}[\w-]*)\s+(\"[^\"]*\"|'[^']*'|\S+)")
+
+# Credenciales de cabeceras HTTP: "Bearer <token>", "Basic <base64>" (INC-003).
+_AUTH_SCHEME = re.compile(r"(?i)\b(bearer|basic|digest)\s+[A-Za-z0-9\-._~+/]+=*")
 
 REDACTED = "[REDACTADO]"
 
 
 def sanitize(message: str) -> str:
     """Oculta valores que parecen secretos. Es una red de seguridad, no la defensa principal."""
-    message = _KEY_VALUE.sub(lambda m: f"{m.group(1)}={REDACTED}", str(message))
+    message = _AUTH_SCHEME.sub(lambda m: f"{m.group(1)} {REDACTED}", str(message))
+    message = _KEY_VALUE.sub(lambda m: f"{m.group(1)}={REDACTED}", message)
     return _FLAG_VALUE.sub(lambda m: f"{m.group(1)} {REDACTED}", message)
 
 
@@ -32,6 +36,18 @@ def describe_command(command) -> str:
     program = os.path.basename(str(command[0])) or str(command[0])
     count = len(command) - 1
     return f"{program} ({count} argumento{'s' if count != 1 else ''}, no registrados)"
+
+
+def describe_exception(error) -> str:
+    """Describe una excepción sin su mensaje, que puede contener datos sensibles (INC-004).
+
+    Solo se registra el tipo y el lugar (archivo:línea) donde ocurrió.
+    """
+    tb = error.__traceback__
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    where = f" en {os.path.basename(tb.tb_frame.f_code.co_filename)}:{tb.tb_lineno}" if tb else ""
+    return f"{type(error).__name__}{where} (mensaje no registrado)"
 
 
 class DaemonLogger:

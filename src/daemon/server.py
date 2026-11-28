@@ -17,7 +17,7 @@ from src.daemon.config import parse_config
 from src.daemon.persistence import PersistenceRuntime
 from src.daemon.scheduler import QueueFullError
 from src.protocol.endpoint import resolve_socket_path
-from src.daemon.logger import logger, describe_command
+from src.daemon.logger import logger, describe_command, describe_exception
 from src.daemon.dispatcher import diagnose, format_dt
 from src.daemon.remote_server import RemoteListener
 
@@ -242,11 +242,10 @@ class DaemonServer:
                 )
             except Exception as e:
                 operation_status = "rechazada"
-                logger.log("ERROR", f"Excepción no controlada procesando cliente [ReqID: {request_id}]: {e}")
-                # RF-28: Respuesta de error con sugerencia para el cliente
+                logger.log("ERROR", f"Excepción no controlada procesando cliente [ReqID: {request_id}]: {describe_exception(e)}")
                 response = make_error_response(
                     operation=action or "desconocida",
-                    cause=str(e),
+                    cause="Ocurrió un error interno al procesar la solicitud.",
                     suggestion="Consulte la bitácora del sistema (jobsy.log) para más detalles técnicos."
                 )
 
