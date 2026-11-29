@@ -1,6 +1,6 @@
 # Observaciones de QA — PR #135
 
-## 1. Identificación y alcance
+## 1. Identificación y alcance de la primera revisión
 
 - Proyecto: Jobsy — Avance 3.
 - Rama QA: `alexia-test-pr135`.
@@ -140,10 +140,43 @@ Las prioridades indicadas son propuestas de QA. Las observaciones no equivalen a
 
 **Recomendación y aceptación:** revisar las rutas de emisión del mensaje y verificar un único evento final por sesión, sin alterar el apagado limpio.
 
-## 4. Relación con incidentes y dictamen
+## 4. Relación con incidentes y dictamen histórico
 
 Los tres incidentes abiertos son INC-002 (TC-213), INC-003 (TC-219) e INC-004 (TC-228). OBS-05 y OBS-07 son referencias a INC-002 e INC-004 respectivamente, no defectos adicionales. INC-003 documenta la sanitización incompleta de tokens Bearer; no se le asigna un número OBS nuevo.
 
 Resultados: 96 casos nuevos, 93 PASS y 3 FAIL; regresión EV-035: 29 scripts, 27 PASS, 2 FAIL, 0 TIMEOUT, 70.76 s, código de salida 1. Los 23 scripts históricos incluidos pasaron. No se detectaron fallos adicionales dentro de la batería ejecutada.
 
 **Dictamen QA:** no se recomienda aprobar PR #135 hasta corregir y revalidar los tres incidentes. Las demás observaciones requieren revisión y priorización del equipo; OBS-08 permanece como riesgo no reproducido y OBS-04 como limitación de diseño. Los criterios de aceptación propuestos no representan pruebas ya ejecutadas. Se conservan las evidencias originales y no se modifica el código del desarrollador.
+
+## 5. Revisión de observaciones — 29/11/2026
+
+- Correcciones del desarrollador: `b28405d`.
+- Integración en QA: `aa4ca50`.
+- Versión final evaluada: `efc1cfa`.
+
+| Observación | Estado de revalidación |
+|---|---|
+| OBS-01 | Sin corrección específica confirmada; higiene del repositorio. |
+| OBS-02 | Sin corrección específica confirmada; calidad de automatización. |
+| OBS-03 | Sin corrección específica confirmada; calidad de medición. |
+| OBS-04 | Limitación de diseño vigente; uso restringido a redes privadas confiables. |
+| OBS-05 | Corregida por desarrollador; EV-036, TC-213 y cuatro escenarios PASS. |
+| OBS-06 | Sin corrección específica confirmada; TC-239 era PASS. |
+| OBS-07 | Corregida por desarrollador; EV-037, TC-227 y TC-228 PASS. |
+| OBS-08 | Riesgo no reproducido; no se realizó prueba intensiva específica. |
+| OBS-09 | Persiste en EV-036; no invalida cancelación funcional. |
+| OBS-10 | Persiste en EV-036 y EV-039; apagado funcional PASS. |
+
+INC-005: regresión de registro de IP aceptada, corregida por QA en efc1cfa (EV-037 y EV-039). EV-040: 29/29 scripts PASS.
+
+EV-038 (seguridad complementaria, TC-261 a TC-267) se ejecutó con 6 PASS y 1 FAIL (TC-263: sanitización incompleta de Digest con datos ficticios). Por falta de tiempo se excluyó el script complementario de la batería de cierre; el hallazgo permanece sin corregir. No se demostró exposición de credenciales reales. No se contabiliza en los 260 casos del alcance original ni se emite una aprobación integral de seguridad. Se conserva la evidencia sin alterar. La sanitización JSON de EV-038 ocultó marcadores pero alteró su estructura; el criterio original de confidencialidad del caso TC-264 pasó.
+
+**APROBADO en el alcance original de pruebas, condicionado a integrar `efc1cfa` mediante el PR de QA.** No constituye aprobación integral de seguridad; queda pendiente el hallazgo complementario de EV-038.
+
+### Evidencias de revalidación
+
+- [EV-036 — Revalidación CLI](evidence/avance-3/EV-036-remote-cli-revalidation-output.txt)
+- [EV-037 — Revalidación de seguridad](evidence/avance-3/EV-037-remote-security-revalidation-output.txt)
+- [INC-005 — Regresión corregida por QA](incidents/INC-005-accepted-connection-logging.md)
+- [EV-039 — Revalidación LAN](evidence/avance-3/EV-039-remote-lan-revalidation-output.txt)
+- [EV-040 — Regresión general](evidence/avance-3/EV-040-regression-output.txt)
