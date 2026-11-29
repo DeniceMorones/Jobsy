@@ -4,7 +4,7 @@ Este documento registra los casos de prueba ejecutados por QA sobre los alcances
 
 La numeración de los casos se mantiene de forma acumulativa para conservar la trazabilidad entre pruebas, requisitos, scripts y evidencias.
 
-Hasta el momento se han documentado y ejecutado los casos **TC-001 a TC-260**.
+El catálogo formal del alcance original comprende **TC-001 a TC-260**. La segunda revisión se registra por separado al final; los estados de la tabla histórica corresponden a las ejecuciones originales.
 
 Las pruebas cubren validación de entradas, ejecución de trabajos, estados y metadatos, cancelación, apagado seguro, comportamiento de la CLI, comunicación IPC mediante sockets UNIX, robustez ante solicitudes inválidas, múltiples trabajos durante una misma sesión y configuración de sockets UNIX personalizados.
 
@@ -4042,6 +4042,10 @@ PASS: La batería puede iniciarse mediante 'python test/run_qa_suite.py'.
 #### Evidencia
 `EV-025-single-command-suite-output.txt`
 
+### Nota de revalidación — 2026-11-29
+
+EV-035 y EV-040: PASS; se ejecutaron 29 scripts.
+
 ---
 
 ### TC-148 — Scripts de la batería finalizan correctamente
@@ -4058,6 +4062,10 @@ PASS: Los 22 scripts de la batería finalizaron con código 0.
 
 #### Evidencia
 `EV-025-single-command-suite-output.txt`
+
+### Nota de revalidación — 2026-11-29
+
+EV-035: FAIL agregado; EV-040: 29 scripts con rc 0, PASS.
 
 ---
 
@@ -4080,6 +4088,10 @@ RESULTADO GENERAL: PASS
 
 #### Evidencia
 `EV-025-single-command-suite-output.txt`
+
+### Nota de revalidación — 2026-11-29
+
+EV-035: 27 PASS / 2 FAIL; EV-040: 29 PASS / 0 FAIL / 0 TIMEOUT, 69.82 s, rc 0.
 
 ---
 
@@ -5284,6 +5296,10 @@ rc 1 y traceback ValueError en cli.py:29; INC-002 (OBS-05).
 ### Evidencia
 `EV-030-remote-cli-output.txt` y `EV-035-regression-output.txt` (fallo reproducido).
 
+### Nota de revalidación — 2026-11-29
+
+EV-036: rc 2, mensaje de puerto inválido sin traceback; cuatro escenarios complementarios PASS.
+
 ---
 
 ## TC-214 — Daemon permanece operativo tras errores
@@ -5428,6 +5444,10 @@ Authorization=[REDACTADO] QA_FAKE_219; INC-003.
 ### Evidencia
 `EV-031-remote-security-output.txt` y `EV-035-regression-output.txt` (fallo reproducido).
 
+### Nota de revalidación — 2026-11-29
+
+EV-037: Authorization=[REDACTADO] [REDACTADO]; marcador Bearer ausente. PASS en el escenario original.
+
 ---
 
 ## TC-220 — Crear jobsy.log con permisos 0600
@@ -5523,6 +5543,10 @@ Evento de aceptación observado.
 
 ### Evidencia
 `EV-031-remote-security-output.txt`.
+
+### Nota de revalidación — 2026-11-29
+
+EV-037: FAIL en b28405d por eliminación del registro de IP aceptada (INC-005); PASS tras restaurar una línea en efc1cfa.
 
 ---
 
@@ -5643,6 +5667,10 @@ QA_FAKE_INTERNAL_5828 presente; INC-004 (OBS-07).
 
 ### Evidencia
 `EV-031-remote-security-output.txt` y `EV-035-regression-output.txt` (fallo reproducido).
+
+### Nota de revalidación — 2026-11-29
+
+EV-037: marcador ficticio ausente de bitácora; se registra tipo y ubicación de la excepción. TC-227 también PASS.
 
 ---
 
@@ -6102,6 +6130,10 @@ Exit code: 0
 ### Evidencia
 `EV-034-remote-lan-output.txt`.
 
+### Nota de revalidación — 2026-11-29
+
+EV-039: nc exitoso, rc 0.
+
 ---
 
 ## TC-248 — Health remoto
@@ -6127,6 +6159,10 @@ Código de salida de la primera consulta no capturado; nueva consulta tras resta
 
 ### Evidencia
 `EV-034-remote-lan-output.txt`.
+
+### Nota de revalidación — 2026-11-29
+
+EV-039: health remoto activo; rc 0 confirmado tras restaurar allowlist.
 
 ---
 
@@ -6303,6 +6339,10 @@ Bitácora: Conexión remota aceptada desde 192.168.100.151.
 ### Evidencia
 `EV-034-remote-lan-output.txt`.
 
+### Nota de revalidación — 2026-11-29
+
+EV-039: IP 192.168.100.151 registrada en LAN, cuatro aceptaciones entre las sesiones autorizadas.
+
 ---
 
 ## TC-256 — Allowlist
@@ -6329,6 +6369,10 @@ Health local UNIX: activo, código 0. Al restaurar allowlist original, health re
 
 ### Evidencia
 `EV-034-remote-lan-output.txt`.
+
+### Nota de revalidación — 2026-11-29
+
+EV-039: dos rechazos registrados, cliente remoto rc 1 sin traceback y servicio UNIX rc 0; acceso restaurado posteriormente.
 
 ---
 
@@ -6439,6 +6483,10 @@ OBS-10: mensaje 'Servicio detenido completamente.' duplicado en tres sesiones ob
 
 ### Evidencia
 `EV-034-remote-lan-output.txt`.
+
+### Nota de revalidación — 2026-11-29
+
+EV-039: SIGINT, clean=True, rc 0, sin listener ni daemon residual, socket eliminado; nc y health posteriores rc 1.
 
 ---
 
@@ -6783,7 +6831,7 @@ También se documentó la evidencia de versión demostrada y batería ejecutada 
 - No se identifican defectos bloqueantes abiertos dentro del alcance final validado.
 
 
-## Cierre QA — PR #135
+## Cierre histórico QA — PR #135 (primera revisión, 2026-11-28)
 
 - TC-165 a TC-260: 96 casos, 93 PASS, 3 FAIL (TC-213, TC-219, TC-228).
 - EV-035: 29 scripts, 27 PASS, 2 FAIL, 0 TIMEOUT, 70.76 s, rc 1; 23 scripts históricos PASS. TC-147 PASS; TC-148 y TC-149 FAIL en esta reejecución, sin cambiar el resultado histórico original.
@@ -6792,3 +6840,23 @@ También se documentó la evidencia de versión demostrada y batería ejecutada 
 - EV-034 es consolidación manual más bitácora original; EV-035 registra detalle únicamente de scripts fallidos.
 - Dictamen: NO APROBADO, pendiente de correcciones y revalidación.
 - Los casos TC-150 a TC-164 se conservan en la tabla histórica tal como aparecen en el documento recibido; no se inventan fichas detalladas ausentes.
+
+## Segunda revisión QA — PR #135 (2026-11-29)
+
+Correcciones del desarrollador: `b28405d`; integración QA: `aa4ca50`; corrección QA INC-005: `efc1cfa`.
+
+| Evidencia | Alcance | Resultado | Versión |
+|---|---|---|---|
+| [EV-036-remote-cli-revalidation-output.txt](evidence/avance-3/EV-036-remote-cli-revalidation-output.txt) | TC-196 a TC-214 | 19 PASS / 0 FAIL; rc 0 | b28405d / aa4ca50 |
+| [EV-036-INC-002-revalidation.txt](evidence/avance-3/EV-036-INC-002-revalidation.txt) | Cuatro escenarios INC-002 | 4 PASS / 0 FAIL; rc 2, 0, 0, 0 | b28405d / aa4ca50 |
+| [EV-037-remote-security-revalidation-output.txt](evidence/avance-3/EV-037-remote-security-revalidation-output.txt) | TC-215 a TC-228 | 13 PASS / 1 FAIL (TC-223); rc 1 | b28405d / aa4ca50 |
+| [EV-037-INC-005-revalidation.txt](evidence/avance-3/EV-037-INC-005-revalidation.txt) | TC-215 a TC-228 | 14 PASS / 0 FAIL; rc 0 | efc1cfa (cambio probado antes del commit) |
+| [EV-038-remote-security-extended-output.txt](evidence/avance-3/EV-038-remote-security-extended-output.txt) | TC-261 a TC-267; fuera del alcance original | 6 PASS / 1 FAIL (TC-263); rc 1 | efc1cfa |
+| [EV-039-remote-lan-revalidation-output.txt](evidence/avance-3/EV-039-remote-lan-revalidation-output.txt) | TC-247, TC-248, TC-255, TC-256, TC-260 | 5 PASS / 0 FAIL | efc1cfa |
+| [EV-040-regression-output.txt](evidence/avance-3/EV-040-regression-output.txt) | TC-147 a TC-149; 29 scripts | 29 PASS / 0 FAIL / 0 TIMEOUT; 69.82 s; rc 0 | efc1cfa |
+
+EV-038 (seguridad complementaria, TC-261 a TC-267) se ejecutó con 6 PASS y 1 FAIL (TC-263: sanitización incompleta de Digest con datos ficticios). Por falta de tiempo se excluyó el script complementario de la batería de cierre; el hallazgo permanece sin corregir. No se demostró exposición de credenciales reales. No se contabiliza en los 260 casos del alcance original ni se emite una aprobación integral de seguridad. Se conserva la evidencia sin alterar.
+
+Los resultados históricos 257 PASS / 3 FAIL se preservan; los tres fallos originales se revalidaron con PASS. La regresión no demuestra una reejecución individual de los 260 casos. No se añaden casos al catálogo formal.
+
+**APROBADO en el alcance original de pruebas, condicionado a integrar `efc1cfa` mediante el PR de QA.** No constituye aprobación integral de seguridad; queda pendiente el hallazgo complementario de EV-038.
