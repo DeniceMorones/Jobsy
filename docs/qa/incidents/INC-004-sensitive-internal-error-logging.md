@@ -6,11 +6,11 @@
 - **Requisito relacionado:** RNF-15.
 - **Caso de prueba:** TC-228; control complementario TC-227.
 - **Componente afectado:** `src/daemon/dispatcher.py`, función `_error_for`, y logging.
-- **Estado:** Abierto, reproducido en regresión; corrección pendiente.
+- **Estado:** Corregido y revalidado en el escenario original; integración final pendiente.
 - **Severidad propuesta:** Media. **Prioridad propuesta:** Alta.
 - **PR relacionado:** PR #135; commit `32bd487`, rama `alexia-test-pr135`.
 - **Entorno:** Ubuntu sobre WSL2, Windows 11, Python 3.14.4, `.venv`.
-- **Fecha de revalidación del defecto:** 2026-11-28.
+- **Fecha de revalidación del defecto:** 2026-11-29.
 
 ---
 
@@ -63,11 +63,11 @@ El sanitizador reconoce determinados formatos de secretos, pero el marcador sin 
 
 ---
 
-## 5. Corrección propuesta (pendiente)
+## 5. Corrección propuesta originalmente
 
 Evitar registrar indiscriminadamente `str(error)` de excepciones inesperadas. Preferir campos operativos permitidos, como tipo de excepción, operación y ReqID, y detalles explícitamente considerados seguros. Conservar los diagnósticos útiles y el contrato de error externo. Revisar otros puntos de logging con mensajes de excepción como medida preventiva, sin clasificarlos como defectos adicionales sin verificación.
 
-**Commit de corrección:** pendiente; QA no ha modificado producción.
+**Commit de corrección:** `b28405d` (desarrollador), integrado en QA mediante `aa4ca50`.
 
 ---
 
@@ -91,12 +91,24 @@ Después del fix:
 
 ---
 
-## 7. Resultado final del incidente
+## 7. Resultado histórico del incidente (28/11/2026)
 
 Abierto. Debilidad reproducida mediante excepción simulada. Corrección y revalidación satisfactoria pendientes.
 
 ---
 
-## 8. Conclusión
+## 8. Conclusión histórica
 
 La sanitización de respuestas externas no es suficiente para garantizar la confidencialidad de la bitácora. QA recomienda limitar los datos registrados en excepciones internas antes de aprobar el PR #135.
+
+## 9. Corrección y revalidación — 29/11/2026
+
+El desarrollador añadió describe_exception, omitiendo el mensaje original; TC-227 y TC-228 PASS en EV-037, TC-266 PASS en EV-038 para la excepción simulada.
+
+EV-040: 29/29 scripts PASS, 0 TIMEOUT, rc 0, en efc1cfa. Estado: corregido y revalidado en el alcance original; integración final pendiente. Las evidencias iniciales se conservan.
+
+### Evidencias de revalidación
+
+- [EV-037 — Revalidación de seguridad](../evidence/avance-3/EV-037-remote-security-revalidation-output.txt)
+- [EV-037 — Seguridad tras corrección QA](../evidence/avance-3/EV-037-INC-005-revalidation.txt)
+- [EV-040 — Regresión general](../evidence/avance-3/EV-040-regression-output.txt)

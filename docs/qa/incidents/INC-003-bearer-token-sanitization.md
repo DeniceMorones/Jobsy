@@ -6,11 +6,11 @@
 - **Requisito relacionado:** RNF-15.
 - **Caso de prueba:** TC-219.
 - **Componente afectado:** `src/daemon/logger.py`, función `sanitize`.
-- **Estado:** Abierto, reproducido en regresión; corrección pendiente.
+- **Estado:** Corregido y revalidado en el escenario original; integración final pendiente.
 - **Severidad propuesta:** Media. **Prioridad propuesta:** Alta.
 - **PR relacionado:** PR #135; commit `32bd487`, rama `alexia-test-pr135`.
 - **Entorno:** Ubuntu sobre WSL2, Windows 11, Python 3.14.4, `.venv`.
-- **Fecha de revalidación del defecto:** 2026-11-28.
+- **Fecha de revalidación del defecto:** 2026-11-29.
 
 ---
 
@@ -59,11 +59,11 @@ La expresión regular de pares clave/valor reconoce únicamente una palabra sin 
 
 ---
 
-## 5. Corrección propuesta (pendiente)
+## 5. Corrección propuesta originalmente
 
 Reconocer el esquema Bearer y el valor completo asociado antes de aplicar la sustitución genérica, o adoptar otra estrategia equivalente que garantice la ocultación del token. Mantener las reglas de sanitización ya funcionales. Considerar pruebas adicionales de variantes de mayúsculas y espacios, usando exclusivamente datos ficticios.
 
-**Commit de corrección:** pendiente; QA no ha modificado producción.
+**Commit de corrección:** `b28405d` (desarrollador), integrado en QA mediante `aa4ca50`.
 
 ---
 
@@ -86,12 +86,24 @@ Después del fix:
 
 ---
 
-## 7. Resultado final del incidente
+## 7. Resultado histórico del incidente (28/11/2026)
 
 Abierto. Sanitización incompleta confirmada; corrección y revalidación satisfactoria pendientes.
 
 ---
 
-## 8. Conclusión
+## 8. Conclusión histórica
 
 La protección de secretos no debe limitarse al esquema de autorización. QA recomienda corregir este comportamiento para fortalecer RNF-15 antes de aprobar el PR #135.
+
+## 9. Corrección y revalidación — 29/11/2026
+
+El desarrollador añadió sanitización de esquemas de autorización; TC-219 y TC-261 PASS para Bearer, TC-262 PASS para Basic. EV-038 (seguridad complementaria, TC-261 a TC-267) se ejecutó con 6 PASS y 1 FAIL (TC-263: sanitización incompleta de Digest con datos ficticios). Por falta de tiempo se excluyó el script complementario de la batería de cierre; el hallazgo permanece sin corregir. No se demostró exposición de credenciales reales. No se contabiliza en los 260 casos del alcance original ni se emite una aprobación integral de seguridad. Se conserva la evidencia sin alterar.
+
+EV-040: 29/29 scripts PASS, 0 TIMEOUT, rc 0, en efc1cfa. Estado: corregido y revalidado en el alcance original; integración final pendiente. Las evidencias iniciales se conservan.
+
+### Evidencias de revalidación
+
+- [EV-037 — Revalidación de seguridad](../evidence/avance-3/EV-037-remote-security-revalidation-output.txt)
+- [EV-037 — Seguridad tras corrección QA](../evidence/avance-3/EV-037-INC-005-revalidation.txt)
+- [EV-040 — Regresión general](../evidence/avance-3/EV-040-regression-output.txt)

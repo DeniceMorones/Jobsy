@@ -6,11 +6,11 @@
 - **Requisitos relacionados:** RF-16, RF-17, RF-28 y RNF-21 (manejo controlado de errores).
 - **Caso de prueba:** TC-213.
 - **Componente afectado:** `src/client/cli.py`, función `build_parser`, línea 29.
-- **Estado:** Abierto, reproducido en regresión; corrección pendiente.
+- **Estado:** Corregido y revalidado en el escenario original; integración final pendiente.
 - **Severidad propuesta:** Media. **Prioridad propuesta:** Alta.
 - **PR relacionado:** PR #135; commit evaluado `32bd487`, rama `alexia-test-pr135`.
 - **Entorno:** Ubuntu sobre WSL2, Windows 11, Python 3.14.4, entorno virtual `.venv`.
-- **Fecha de revalidación del defecto:** 2026-11-28.
+- **Fecha de revalidación del defecto:** 2026-11-29.
 
 ---
 
@@ -66,11 +66,11 @@ El `int()` del valor predeterminado se evalúa al construir el parser. La cadena
 
 ---
 
-## 5. Corrección propuesta (pendiente)
+## 5. Corrección propuesta originalmente
 
 Separar la construcción del parser de la resolución y validación del puerto efectivo. Aplicar primero la precedencia de opciones explícitas, validar el entorno cuando se requiera TCP y emitir un diagnóstico de configuración sin traceback. Mantener el rango 1–65535 y los contratos de salida existentes. El diseño final corresponde al desarrollador.
 
-**Commit de corrección:** pendiente; QA no ha modificado producción.
+**Commit de corrección:** `b28405d` (desarrollador), integrado en QA mediante `aa4ca50`.
 
 ---
 
@@ -94,12 +94,24 @@ Después del fix, ejecutar `python test/test_remote_cli.py` y repetir los cuatro
 
 ---
 
-## 7. Resultado final del incidente
+## 7. Resultado histórico del incidente (28/11/2026)
 
 Abierto. El defecto se reprodujo; aún no existe una corrección ni una revalidación satisfactoria registrada.
 
 ---
 
-## 8. Conclusión
+## 8. Conclusión histórica
 
 El cliente requiere una validación controlada del puerto efectivo que no interfiera con operaciones ajenas a TCP. QA recomienda corregir antes de aprobar el PR #135.
+
+## 9. Corrección y revalidación — 29/11/2026
+
+El desarrollador separó la lectura y validación de JOBSY_PORT del parser; EV-036: 19/19 PASS y cuatro reproducciones PASS (rc 2, 0, 0, 0).
+
+EV-040: 29/29 scripts PASS, 0 TIMEOUT, rc 0, en efc1cfa. Estado: corregido y revalidado en el alcance original; integración final pendiente. Las evidencias iniciales se conservan.
+
+### Evidencias de revalidación
+
+- [EV-036 — Revalidación CLI](../evidence/avance-3/EV-036-remote-cli-revalidation-output.txt)
+- [EV-036 — Reproducción complementaria](../evidence/avance-3/EV-036-INC-002-revalidation.txt)
+- [EV-040 — Regresión general](../evidence/avance-3/EV-040-regression-output.txt)
