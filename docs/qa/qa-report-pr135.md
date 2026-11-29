@@ -1,6 +1,10 @@
 # Reporte consolidado de QA — PR #135
 
-## 1. Identificación y dictamen
+**Estado al 29/11/2026:** **APROBADO en el alcance original de pruebas, condicionado a integrar `efc1cfa` mediante el PR de QA.** No constituye aprobación integral de seguridad; queda pendiente el hallazgo complementario de EV-038.
+
+Las secciones 1 a 9 conservan el cierre histórico del 28/11/2026. La sección 10 contiene la segunda revisión.
+
+## 1. Identificación y dictamen de la primera revisión
 
 | Campo | Valor |
 |---|---|
@@ -126,3 +130,51 @@ No se han aplicado fixes ni se ha realizado revalidación posterior a correccion
 - [Observaciones](observations-pr135.md), seis scripts nuevos y evidencias EV-028 a EV-035 con sus archivos complementarios.
 
 **QA recomienda no aprobar el PR #135 en el commit evaluado hasta corregir y revalidar INC-002, INC-003 e INC-004.** La ejecución planificada ha concluido; la aprobación del producto y el cierre de los incidentes quedan pendientes. La incorporación definitiva y publicación de los entregables se verifican por separado en el repositorio de QA.
+
+## 10. Segunda revisión y cierre de ejecución — 29/11/2026
+
+### Versiones y resultados
+
+El desarrollador corrigió INC-002 a INC-004 en `b28405d`, integrado en QA mediante `aa4ca50`. Se detectó la regresión TC-223 por eliminación del registro de conexiones aceptadas. QA restauró una línea en `src/daemon/remote_server.py` y publicó `efc1cfa`; su incorporación al producto queda pendiente del PR de QA.
+
+| Evidencia | Alcance | Resultado | Versión |
+|---|---|---|---|
+| [EV-036-remote-cli-revalidation-output.txt](evidence/avance-3/EV-036-remote-cli-revalidation-output.txt) | TC-196 a TC-214 | 19 PASS / 0 FAIL; rc 0 | b28405d / aa4ca50 |
+| [EV-036-INC-002-revalidation.txt](evidence/avance-3/EV-036-INC-002-revalidation.txt) | Cuatro escenarios INC-002 | 4 PASS / 0 FAIL; rc 2, 0, 0, 0 | b28405d / aa4ca50 |
+| [EV-037-remote-security-revalidation-output.txt](evidence/avance-3/EV-037-remote-security-revalidation-output.txt) | TC-215 a TC-228 | 13 PASS / 1 FAIL (TC-223); rc 1 | b28405d / aa4ca50 |
+| [EV-037-INC-005-revalidation.txt](evidence/avance-3/EV-037-INC-005-revalidation.txt) | TC-215 a TC-228 | 14 PASS / 0 FAIL; rc 0 | efc1cfa (cambio probado antes del commit) |
+| [EV-038-remote-security-extended-output.txt](evidence/avance-3/EV-038-remote-security-extended-output.txt) | TC-261 a TC-267; fuera del alcance original | 6 PASS / 1 FAIL (TC-263); rc 1 | efc1cfa |
+| [EV-039-remote-lan-revalidation-output.txt](evidence/avance-3/EV-039-remote-lan-revalidation-output.txt) | TC-247, TC-248, TC-255, TC-256, TC-260 | 5 PASS / 0 FAIL | efc1cfa |
+| [EV-040-regression-output.txt](evidence/avance-3/EV-040-regression-output.txt) | TC-147 a TC-149; 29 scripts | 29 PASS / 0 FAIL / 0 TIMEOUT; 69.82 s; rc 0 | efc1cfa |
+
+### Incidentes y observaciones
+
+- [INC-002](incidents/INC-002-invalid-jobsy-port.md): TC-213 PASS, cuatro escenarios complementarios PASS.
+- [INC-003](incidents/INC-003-bearer-token-sanitization.md): TC-219 PASS para Bearer.
+- [INC-004](incidents/INC-004-sensitive-internal-error-logging.md): TC-227 y TC-228 PASS; no se conserva el mensaje de la excepción simulada.
+- [INC-005](incidents/INC-005-accepted-connection-logging.md): TC-223 FAIL en b28405d, PASS tras fix QA; TC-255 PASS LAN.
+- OBS-05 y OBS-07 corregidas en el alcance original; OBS-09 y OBS-10 persisten en EV-036, OBS-10 también en EV-039. Las demás observaciones no se consideran cerradas sin nueva evidencia.
+
+### LAN y regresión
+
+Ambos equipos en efc1cfa; cinco casos LAN PASS. Cuatro conexiones aceptadas registradas en sesiones autorizadas y dos rechazos en la sesión restrictiva; health local rc 0, health remoto restaurado rc 0; apagado rc 0, clean=True, puerto y socket liberados, sin procesos residuales; cliente posterior rc 1. Tres bitácoras respaldadas con SHA-256 coincidente; reglas temporales Windows y Hyper-V retiradas y consultas finales sin salida. EV-039 es una reconstrucción manual más bitácoras originales. EV-040: 29 scripts PASS, 0 FAIL, 0 TIMEOUT, 69.82 s, rc 0; no hay daemon residual. TC-147 a TC-149 PASS. No se repitieron los nueve casos LAN restantes.
+
+### Comparación de regresiones
+
+| Indicador | EV-035 — Primera revisión | EV-040 — Segunda revisión |
+|---|---:|---:|
+| Scripts ejecutados | 29 | 29 |
+| PASS | 27 | 29 |
+| FAIL | 2 | 0 |
+| TIMEOUT | 0 | 0 |
+| Duración | 70.76 s | 69.82 s |
+| Código de salida | 1 | 0 |
+| Resultado general | FAIL | PASS |
+
+### Límites y dictamen
+
+Se conservan los 260 casos formales y sus resultados históricos (257 PASS y 3 FAIL). Los tres fallos originales fueron revalidados satisfactoriamente. EV-040 confirma el resultado agregado de los 29 scripts vigentes, no una reejecución individual de los 260 casos.
+
+EV-038 (seguridad complementaria, TC-261 a TC-267) se ejecutó con 6 PASS y 1 FAIL (TC-263: sanitización incompleta de Digest con datos ficticios). Por falta de tiempo se excluyó el script complementario de la batería de cierre; el hallazgo permanece sin corregir. No se demostró exposición de credenciales reales. No se contabiliza en los 260 casos del alcance original ni se emite una aprobación integral de seguridad. Se conserva la evidencia sin alterar.
+
+**APROBADO en el alcance original de pruebas, condicionado a integrar `efc1cfa` mediante el PR de QA.** No constituye aprobación integral de seguridad; queda pendiente el hallazgo complementario de EV-038.
