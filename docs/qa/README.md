@@ -40,7 +40,7 @@ Las validaciones acumuladas corresponden a los PR #101, #102, #104, #110,
 |---|---|---|
 | [avance-1](evidence/avance-1/) | EV-001 a EV-009 | MVP y comunicación IPC inicial |
 | [avance-2](evidence/avance-2/) | EV-010 a EV-025 | Socket configurable, ciclo de vida, robustez y Technical Review 2 |
-| [avance-3](evidence/avance-3/) | EV-026 a EV-035 | IDs cortos, operación remota y regresión |
+| [avance-3](evidence/avance-3/) | EV-026 a EV-040 | IDs cortos, operación remota y regresión |
 
 ### Avance 3 — PR #135
 
@@ -80,16 +80,17 @@ exclusiones explícitas del runner, incluido `test_process_behavior.py`.
 | Incidente | Caso | Estado |
 |---|---|---|
 | [INC-001](incidents/INC-001-request-id-correlation.md) — Correlación de ReqID | TC-119 | Resuelto y revalidado |
-| [INC-002](incidents/INC-002-invalid-jobsy-port.md) — JOBSY_PORT inválido | TC-213 | Abierto |
-| [INC-003](incidents/INC-003-bearer-token-sanitization.md) — Sanitización Bearer | TC-219 | Abierto |
-| [INC-004](incidents/INC-004-sensitive-internal-error-logging.md) — Datos sensibles en excepciones | TC-228 | Abierto |
+| [INC-002](incidents/INC-002-invalid-jobsy-port.md) — JOBSY_PORT inválido | TC-213 | Corregido y revalidado |
+| [INC-003](incidents/INC-003-bearer-token-sanitization.md) — Sanitización Bearer | TC-219 | Corregido y revalidado en el escenario Bearer |
+| [INC-004](incidents/INC-004-sensitive-internal-error-logging.md) — Datos sensibles en excepciones | TC-228 | Corregido y revalidado |
+| [INC-005](incidents/INC-005-accepted-connection-logging.md) — Registro de conexiones aceptadas | TC-223, TC-255 | Corregido por QA; integración pendiente |
 
 Las observaciones OBS-01 a OBS-10 se documentan por separado. OBS-05 y OBS-07
 corresponden a incidentes ya contabilizados; no representan defectos adicionales.
 
-## Estado actual
+## Estado histórico — primera revisión
 
-Última evaluación: **28 de noviembre de 2026**, PR #135, commit `32bd487`,
+Primera evaluación del PR #135: **28 de noviembre de 2026**, PR #135, commit `32bd487`,
 rama de QA `alexia-test-pr135`.
 
 | Indicador | Resultado |
@@ -119,3 +120,21 @@ registrados y finalizados, no con 100 trabajos activos ni en LAN. Las pruebas
 de sanitización utilizaron datos ficticios y no demuestran exposición de
 credenciales reales. El acceso TCP se evaluó en una red privada controlada;
 no se considera validado para exposición a redes no confiables.
+
+## Estado actual — segunda revisión (29/11/2026)
+
+Versión final evaluada `efc1cfa`; desarrollador `b28405d`. Los resultados anteriores corresponden a la primera revisión.
+
+| Evidencia | Alcance | Resultado | Versión |
+|---|---|---|---|
+| [EV-036-remote-cli-revalidation-output.txt](evidence/avance-3/EV-036-remote-cli-revalidation-output.txt) | TC-196 a TC-214 | 19 PASS / 0 FAIL; rc 0 | b28405d / aa4ca50 |
+| [EV-036-INC-002-revalidation.txt](evidence/avance-3/EV-036-INC-002-revalidation.txt) | Cuatro escenarios INC-002 | 4 PASS / 0 FAIL; rc 2, 0, 0, 0 | b28405d / aa4ca50 |
+| [EV-037-remote-security-revalidation-output.txt](evidence/avance-3/EV-037-remote-security-revalidation-output.txt) | TC-215 a TC-228 | 13 PASS / 1 FAIL (TC-223); rc 1 | b28405d / aa4ca50 |
+| [EV-037-INC-005-revalidation.txt](evidence/avance-3/EV-037-INC-005-revalidation.txt) | TC-215 a TC-228 | 14 PASS / 0 FAIL; rc 0 | efc1cfa (cambio probado antes del commit) |
+| [EV-038-remote-security-extended-output.txt](evidence/avance-3/EV-038-remote-security-extended-output.txt) | TC-261 a TC-267; fuera del alcance original | 6 PASS / 1 FAIL (TC-263); rc 1 | efc1cfa |
+| [EV-039-remote-lan-revalidation-output.txt](evidence/avance-3/EV-039-remote-lan-revalidation-output.txt) | TC-247, TC-248, TC-255, TC-256, TC-260 | 5 PASS / 0 FAIL | efc1cfa |
+| [EV-040-regression-output.txt](evidence/avance-3/EV-040-regression-output.txt) | TC-147 a TC-149; 29 scripts | 29 PASS / 0 FAIL / 0 TIMEOUT; 69.82 s; rc 0 | efc1cfa |
+
+INC-002, INC-003 (Bearer) e INC-004 revalidados; INC-005 corregido por QA y pendiente de integración. EV-038 (seguridad complementaria, TC-261 a TC-267) se ejecutó con 6 PASS y 1 FAIL (TC-263: sanitización incompleta de Digest con datos ficticios). Por falta de tiempo se excluyó el script complementario de la batería de cierre; el hallazgo permanece sin corregir. No se demostró exposición de credenciales reales. No se contabiliza en los 260 casos del alcance original ni se emite una aprobación integral de seguridad. Se conserva la evidencia sin alterar.
+
+**APROBADO en el alcance original de pruebas, condicionado a integrar `efc1cfa` mediante el PR de QA.** No constituye aprobación integral de seguridad; queda pendiente el hallazgo complementario de EV-038.

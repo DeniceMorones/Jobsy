@@ -29,7 +29,7 @@ Un mismo identificador EV puede tener archivos complementarios cuando correspond
 |---|---|---|
 | [avance-1/](avance-1/) | EV-001 a EV-009 | Validación, ejecución, cancelación, apagado, CLI e IPC local del MVP. |
 | [avance-2/](avance-2/) | EV-010 a EV-025 | Socket UNIX configurable, ciclo de vida, recuperación, observabilidad, estrés, instalación y batería unificada de QA. |
-| [avance-3/](avance-3/) | EV-026 a EV-035 | Identificadores cortos, protocolo v1, acceso remoto TCP, seguridad, concurrencia, rendimiento, LAN y regresión. |
+| [avance-3/](avance-3/) | EV-026 a EV-040 | Identificadores cortos, protocolo v1, acceso remoto TCP, seguridad, concurrencia, rendimiento, LAN y regresión. |
 
 ## Índice de evidencias
 
@@ -109,9 +109,10 @@ Las evidencias deben relacionarse con los casos correspondientes mediante la [ma
 | Incidente | Caso | Evidencias | Estado |
 |---|---|---|---|
 | [INC-001](../incidents/INC-001-request-id-correlation.md) | TC-119 | EV-020 | Resuelto y revalidado |
-| [INC-002](../incidents/INC-002-invalid-jobsy-port.md) | TC-213 | EV-030, EV-035 y reproducción complementaria | Abierto |
-| [INC-003](../incidents/INC-003-bearer-token-sanitization.md) | TC-219 | EV-031, EV-035 | Abierto |
-| [INC-004](../incidents/INC-004-sensitive-internal-error-logging.md) | TC-228 | EV-031, EV-035 | Abierto |
+| [INC-002](../incidents/INC-002-invalid-jobsy-port.md) | TC-213 | EV-030, EV-035, EV-036, EV-040 | Corregido y revalidado |
+| [INC-003](../incidents/INC-003-bearer-token-sanitization.md) | TC-219 | EV-031, EV-035, EV-037, EV-040 | Corregido y revalidado en el escenario Bearer |
+| [INC-004](../incidents/INC-004-sensitive-internal-error-logging.md) | TC-228 | EV-031, EV-035, EV-037, EV-040 | Corregido y revalidado |
+| [INC-005](../incidents/INC-005-accepted-connection-logging.md) | TC-223, TC-255 | EV-031, EV-037, EV-039, EV-040 | Corregido por QA; integración pendiente |
 
 Consultar también las [observaciones del PR #135](../observations-pr135.md) y la [documentación general de QA](../README.md).
 
@@ -124,6 +125,34 @@ Consultar también las [observaciones del PR #135](../observations-pr135.md) y l
 - Registrar las revalidaciones posteriores por separado, sin sobrescribir las evidencias iniciales de los incidentes.
 - Mantener la numeración acumulativa y actualizar la matriz de trazabilidad cuando se incorporen nuevas evidencias.
 
-## Estado actual
+## Estado histórico — primera revisión
 
 La batería planificada del PR #135 fue ejecutada completamente. Los tres incidentes confirmados permanecen abiertos y requieren corrección y revalidación antes de recomendar la aprobación del PR. Las evidencias de ejecuciones anteriores conservan su resultado histórico.
+
+## Estado actual — segunda revisión (29/11/2026)
+
+Versión final evaluada `efc1cfa`; desarrollador `b28405d`. Los resultados anteriores corresponden a la primera revisión.
+
+| Evidencia | Alcance | Resultado | Versión |
+|---|---|---|---|
+| [EV-036-remote-cli-revalidation-output.txt](avance-3/EV-036-remote-cli-revalidation-output.txt) | TC-196 a TC-214 | 19 PASS / 0 FAIL; rc 0 | b28405d / aa4ca50 |
+| [EV-036-INC-002-revalidation.txt](avance-3/EV-036-INC-002-revalidation.txt) | Cuatro escenarios INC-002 | 4 PASS / 0 FAIL; rc 2, 0, 0, 0 | b28405d / aa4ca50 |
+| [EV-037-remote-security-revalidation-output.txt](avance-3/EV-037-remote-security-revalidation-output.txt) | TC-215 a TC-228 | 13 PASS / 1 FAIL (TC-223); rc 1 | b28405d / aa4ca50 |
+| [EV-037-INC-005-revalidation.txt](avance-3/EV-037-INC-005-revalidation.txt) | TC-215 a TC-228 | 14 PASS / 0 FAIL; rc 0 | efc1cfa (cambio probado antes del commit) |
+| [EV-038-remote-security-extended-output.txt](avance-3/EV-038-remote-security-extended-output.txt) | TC-261 a TC-267; fuera del alcance original | 6 PASS / 1 FAIL (TC-263); rc 1 | efc1cfa |
+| [EV-039-remote-lan-revalidation-output.txt](avance-3/EV-039-remote-lan-revalidation-output.txt) | TC-247, TC-248, TC-255, TC-256, TC-260 | 5 PASS / 0 FAIL | efc1cfa |
+| [EV-040-regression-output.txt](avance-3/EV-040-regression-output.txt) | TC-147 a TC-149; 29 scripts | 29 PASS / 0 FAIL / 0 TIMEOUT; 69.82 s; rc 0 | efc1cfa |
+
+INC-002, INC-003 (Bearer) e INC-004 revalidados; INC-005 corregido por QA y pendiente de integración. EV-038 (seguridad complementaria, TC-261 a TC-267) se ejecutó con 6 PASS y 1 FAIL (TC-263: sanitización incompleta de Digest con datos ficticios). Por falta de tiempo se excluyó el script complementario de la batería de cierre; el hallazgo permanece sin corregir. No se demostró exposición de credenciales reales. No se contabiliza en los 260 casos del alcance original ni se emite una aprobación integral de seguridad. Se conserva la evidencia sin alterar.
+
+**APROBADO en el alcance original de pruebas, condicionado a integrar `efc1cfa` mediante el PR de QA.** No constituye aprobación integral de seguridad; queda pendiente el hallazgo complementario de EV-038.
+
+### Bitácoras complementarias de EV-039
+
+| Archivo | Propósito |
+|---|---|
+| [EV-039-lan-accepted-daemon.txt](avance-3/EV-039-lan-accepted-daemon.txt) | Registro de conexiones LAN autorizadas. |
+| [EV-039-lan-rejected-daemon.txt](avance-3/EV-039-lan-rejected-daemon.txt) | Registro de conexiones rechazadas por allowlist. |
+| [EV-039-lan-shutdown-daemon.txt](avance-3/EV-039-lan-shutdown-daemon.txt) | Restauración del acceso y apagado controlado. |
+
+Las tres bitácoras se respaldaron verificando la coincidencia SHA-256 con sus archivos originales.
