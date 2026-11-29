@@ -1,0 +1,70 @@
+PR #135 — EV-038 — Seguridad complementaria
+
+========================================================================
+TC-261 - Proteccion de credenciales Bearer
+========================================================================
+Cabecera: Authorization=[REDACTADO] [REDACTADO]
+Marcadores ficticios visibles: []
+Mayusculas mixtas: authorization=[REDACTADO] [REDACTADO]
+Marcadores ficticios visibles: []
+Sin cabecera: Bearer [REDACTADO]
+Marcadores ficticios visibles: []
+PASS: Proteccion de credenciales Bearer
+
+========================================================================
+TC-262 - Proteccion de credenciales Basic
+========================================================================
+Cabecera: Authorization=[REDACTADO] [REDACTADO]
+Marcadores ficticios visibles: []
+Sin cabecera: Basic [REDACTADO]
+Marcadores ficticios visibles: []
+PASS: Proteccion de credenciales Basic
+
+========================================================================
+TC-263 - Proteccion de credenciales Digest
+========================================================================
+Digest con campos: Authorization=[REDACTADO] [REDACTADO]"qa", realm="qa", nonce="QA_FAKE_NONCE_263", uri="/qa", response="a261b262c263d264e265f266a267b268c"
+Marcadores ficticios visibles: ['a261b262c263d264e265f266a267b268c', 'QA_FAKE_NONCE_263']
+FAIL: AssertionError: Proteccion incompleta: Digest con campos
+
+========================================================================
+TC-264 - Proteccion de secretos en formato JSON
+========================================================================
+JSON plano: {"password=[REDACTADO], "api_key=[REDACTADO]}
+Marcadores ficticios visibles: []
+JSON anidado: {"config": {"token=[REDACTADO], "credential=[REDACTADO]}}
+Marcadores ficticios visibles: []
+PASS: Proteccion de secretos en formato JSON
+
+========================================================================
+TC-265 - Proteccion de multiples secretos
+========================================================================
+Varios formatos: DB_PASSWORD=[REDACTADO] --api-key [REDACTADO] Authorization=[REDACTADO] [REDACTADO]
+Marcadores ficticios visibles: []
+Valores con espacios: password=[REDACTADO] secret=[REDACTADO]
+Marcadores ficticios visibles: []
+PASS: Proteccion de multiples secretos
+
+========================================================================
+TC-266 - Proteccion de excepciones en consola y bitacora
+========================================================================
+Descripcion: RuntimeError en test_remote_security_extended.py:91 (mensaje no registrado)
+Marcador en bitacora: False
+Marcador en consola: False
+PASS: Proteccion de excepciones en consola y bitacora
+
+========================================================================
+TC-267 - Conservacion de mensajes operativos
+========================================================================
+Resultado: Servicio activo en 127.0.0.1
+Resultado: Trabajo finalizado con estado exitoso (exit_code=0)
+Resultado: Solicitud health procesada [ReqID: qa-267]
+PASS: Conservacion de mensajes operativos
+
+========================================================================
+Comprobaciones contabilizadas: 7
+PASS: 6
+FAIL: 1
+RESULTADO GENERAL: FAIL
+========================================================================
+Script exit code: 1

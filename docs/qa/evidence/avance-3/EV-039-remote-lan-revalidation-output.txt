@@ -1,0 +1,87 @@
+PR #135 — EV-039 — Revalidación LAN y observabilidad
+Fecha: 2026-11-29
+Commit del desarrollador: b28405d
+Commit evaluado con corrección QA: efc1cfa9d936e615a432889e0fb83a85817bb4de
+Tipo de evidencia: resumen consolidado reconstruido a partir de las salidas de terminal compartidas durante la ejecución. No es una captura íntegra de terminal.
+
+ENTORNO
+PC A: PCERDA, Windows 11 / WSL2 Ubuntu, red mirrored, 192.168.100.64/24.
+PC B: jobsy-client, Ubuntu UTM, 192.168.100.151/24.
+Ambos repositorios en efc1cfa. Puerto TCP: 8765.
+Socket Unix: /tmp/jobsy-qa135-ev039.sock.
+
+TC-247 — Conectividad TCP
+PC B: nc -vz -w 5 192.168.100.64 8765
+Connection to 192.168.100.64 8765 port [tcp/*] succeeded!
+Exit code: 0
+Resultado: PASS
+
+TC-248 — Consulta remota del servicio
+PC B: jobsy --host 192.168.100.64 --port 8765 health
+Servicio Activo: Sí
+Trabajos en ejecución: 0; en cola: 0; errores recientes: 0.
+El código de salida inicial no quedó capturado en la salida compartida; se confirmó código 0 al repetir health tras restaurar el acceso autorizado en la tercera sesión.
+Resultado: PASS
+
+TC-255 — Registro de IP autorizada (INC-005)
+Allowlist: 192.168.100.151/32.
+[2026-11-29 17:35:35.767 UTC] [INFO] [Job: -] Conexión remota aceptada desde 192.168.100.151.
+[2026-11-29 17:35:40.356 UTC] [INFO] [Job: -] Conexión remota aceptada desde 192.168.100.151.
+[2026-11-29 17:36:12.112 UTC] [INFO] [Job: -] Conexión remota aceptada desde 192.168.100.151.
+Resultado: PASS
+
+TC-256 — Rechazo de IP no autorizada
+Allowlist modificada: 127.0.0.1/32; mismo listener y reglas de firewall.
+PC B: jobsy --host 192.168.100.64 --port 8765 health
+Error en la operación 'health':
+  • Causa: El servidor cerró la conexión sin responder.
+  • Acción sugerida: Verifique que el daemon siga activo e intente de nuevo.
+Exit code: 1
+[2026-11-29 17:36:34.912 UTC] [WARNING] [Job: -] Conexión remota rechazada: 192.168.100.151 fuera de las redes permitidas.
+[2026-11-29 17:37:54.050 UTC] [WARNING] [Job: -] Conexión remota rechazada: 192.168.100.151 fuera de las redes permitidas.
+PC A: env -u JOBSY_HOST -u JOBSY_PORT JOBSY_SOCKET_PATH=/tmp/jobsy-qa135-ev039.sock jobsy health
+Servicio Activo: Sí
+Exit code: 0
+Resultado: PASS
+
+TC-260 — Apagado correcto del servicio
+Allowlist restaurada: 192.168.100.151/32.
+PC B: health remoto: Servicio Activo: Sí; Exit code: 0.
+[2026-11-29 17:39:10.558 UTC] [INFO] [Job: -] Conexión remota aceptada desde 192.168.100.151.
+[2026-11-29 17:39:18.966 UTC] [WARNING] [Job: -] Señal de apagado recibida (SIGINT/SIGTERM).
+[2026-11-29 17:39:19.069 UTC] [INFO] [Job: -] Acceso remoto detenido.
+[2026-11-29 17:39:19.070 UTC] [INFO] [Job: -] Finalizando sesión de daemon con ID: 136d8308-0409-4e26-849f-0034403af91d (clean=True)
+Daemon exit code: 0
+ss -ltnp 'sport = :8765': solo encabezados.
+pgrep -af jobsy-daemon: sin salida.
+PASS: Socket eliminado
+PC B: nc -vz -w 5 192.168.100.64 8765
+nc: connect to 192.168.100.64 port 8765 (tcp) timed out: Operation now in progress
+Exit code: 1
+PC B: jobsy --host 192.168.100.64 --port 8765 health
+Error en la operación 'health':
+  • Causa: No se pudo comunicar con 192.168.100.64:8765.
+  • Acción sugerida: Verifique que el daemon tenga --listen-host, que la IP esté permitida (--allow-cidr) y que ambos equipos estén en la misma red privada.
+Exit code: 1
+Resultado: PASS
+
+OBS-10: persiste el mensaje duplicado «Servicio detenido completamente.»; no invalida el apagado funcional.
+
+BITÁCORAS ORIGINALES — SHA-256 verificados por el operador (origen y copia coincidentes)
+EV-039-lan-accepted-daemon.txt
+6778c42068c1bff624bc00bccc58c6270fedd42c3a62f30a77fc79b7d0608590
+EV-039-lan-rejected-daemon.txt
+11f40b4502b8706a959b459a43cd2cc2ffdcfaa548f2981975ac82e498b48d37
+EV-039-lan-shutdown-daemon.txt
+6fd97bd0cdf9d352438d5da941304fb79ebadd8c711f64e0c58d1e98acfd45da
+
+LIMPIEZA
+Reglas temporales Jobsy-QA-PR135 y Jobsy-QA-WSL-PR135 eliminadas; consultas posteriores sin salida.
+
+RESUMEN
+Casos existentes revalidados: 5
+PASS: 5
+FAIL: 0
+RESULTADO GENERAL DEL BLOQUE: PASS
+Alcance: revalidación selectiva de cinco casos LAN, no repetición íntegra de los 14 casos de EV-034.
+INC-005: corrección QA revalidada en LAN; integración mediante PR de QA pendiente.

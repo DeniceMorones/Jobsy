@@ -1,0 +1,170 @@
+PR #135 — EV-030 — Cliente remoto
+
+========================================================================
+TC-196 - Health remoto y local equivalentes
+========================================================================
+CLI ['health']: rc=0; stdout='=== Resumen de Salud de Jobsy ===\nServicio Activo: Sí\n\n--- Trabajos en Ejecución (0) ---\n  Ninguno\n\n--- Trabajos en Cola (0) ---\n  Ninguno\n\n--- Errores Recientes (0) ---\n  Ninguno'; stderr=''
+CLI ['--host', '127.0.0.1', '--port', '39104', 'health']: rc=0; stdout='=== Resumen de Salud de Jobsy ===\nServicio Activo: Sí\n\n--- Trabajos en Ejecución (0) ---\n  Ninguno\n\n--- Trabajos en Cola (0) ---\n  Ninguno\n\n--- Errores Recientes (0) ---\n  Ninguno'; stderr=''
+PASS: Health remoto y local equivalentes
+
+========================================================================
+TC-197 - Run remoto genera ID corto y ejecuta trabajo
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'run', '--', 'bash', '-c', 'printf "hola remoto\\n"; printf "error de prueba\\n" >&2']: rc=0; stdout='Trabajo creado y enviado a ejecución con ID: 32e89775'; stderr=''
+CLI ['--host', '127.0.0.1', '--port', '39104', 'status', '32e89775']: rc=0; stdout='ID: 32e89775\nEstado: SUCCEEDED\nComando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2\nRecibido: 2026-11-29 16:37:52 UTC\nInicio: 2026-11-29 16:37:52 UTC\nFin: 2026-11-29 16:37:52 UTC\nCódigo de salida: 0'; stderr=''
+PASS: Run remoto genera ID corto y ejecuta trabajo
+
+========================================================================
+TC-198 - List remoto comparte trabajos con UNIX
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'list']: rc=0; stdout='ID: 32e89775 | Estado: SUCCEEDED | Comando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2'; stderr=''
+CLI ['list']: rc=0; stdout='ID: 32e89775 | Estado: SUCCEEDED | Comando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2'; stderr=''
+PASS: List remoto comparte trabajos con UNIX
+
+========================================================================
+TC-199 - List remoto --full-id muestra UUID
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'list', '--full-id']: rc=0; stdout='ID: 32e89775-701f-4992-907a-6ef5b08b68a0 | Estado: SUCCEEDED | Comando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2'; stderr=''
+PASS: List remoto --full-id muestra UUID
+
+========================================================================
+TC-200 - Status remoto mediante ID corto y paridad local
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'status', '32e89775']: rc=0; stdout='ID: 32e89775\nEstado: SUCCEEDED\nComando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2\nRecibido: 2026-11-29 16:37:52 UTC\nInicio: 2026-11-29 16:37:52 UTC\nFin: 2026-11-29 16:37:52 UTC\nCódigo de salida: 0'; stderr=''
+CLI ['status', '32e89775']: rc=0; stdout='ID: 32e89775\nEstado: SUCCEEDED\nComando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2\nRecibido: 2026-11-29 16:37:52 UTC\nInicio: 2026-11-29 16:37:52 UTC\nFin: 2026-11-29 16:37:52 UTC\nCódigo de salida: 0'; stderr=''
+PASS: Status remoto mediante ID corto y paridad local
+
+========================================================================
+TC-201 - Status remoto mediante UUID completo
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'status', '32e89775-701f-4992-907a-6ef5b08b68a0']: rc=0; stdout='ID: 32e89775\nEstado: SUCCEEDED\nComando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2\nRecibido: 2026-11-29 16:37:52 UTC\nInicio: 2026-11-29 16:37:52 UTC\nFin: 2026-11-29 16:37:52 UTC\nCódigo de salida: 0'; stderr=''
+PASS: Status remoto mediante UUID completo
+
+========================================================================
+TC-202 - Output remoto conserva stdout y stderr
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'output', '32e89775']: rc=0; stdout='hola remoto'; stderr='error de prueba'
+CLI ['output', '32e89775']: rc=0; stdout='hola remoto'; stderr='error de prueba'
+PASS: Output remoto conserva stdout y stderr
+
+========================================================================
+TC-203 - List remoto aplica filtro por estado
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'list', '--status', 'SUCCEEDED']: rc=0; stdout='ID: 32e89775 | Estado: SUCCEEDED | Comando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2'; stderr=''
+CLI ['--host', '127.0.0.1', '--port', '39104', 'list', '--status', 'FAILED']: rc=0; stdout='No se encontraron trabajos.'; stderr=''
+PASS: List remoto aplica filtro por estado
+
+========================================================================
+TC-204 - Trabajo remoto cancelado y consultado localmente
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'run', '--', 'sleep', '30']: rc=0; stdout='Trabajo creado y enviado a ejecución con ID: 01a7a4d1'; stderr=''
+CLI ['--host', '127.0.0.1', '--port', '39104', 'status', '01a7a4d1']: rc=0; stdout='ID: 01a7a4d1\nEstado: RUNNING\nComando: sleep 30\nRecibido: 2026-11-29 16:37:54 UTC\nInicio: 2026-11-29 16:37:54 UTC\nFin: -\nCódigo de salida: -'; stderr=''
+CLI ['--host', '127.0.0.1', '--port', '39104', 'cancel', '01a7a4d1']: rc=0; stdout='Cancelando trabajo con ID: 01a7a4d1\nEstado actual: CANCELED'; stderr=''
+CLI ['status', '01a7a4d1']: rc=0; stdout='ID: 01a7a4d1\nEstado: CANCELED\nComando: sleep 30\nRecibido: 2026-11-29 16:37:54 UTC\nInicio: 2026-11-29 16:37:54 UTC\nFin: 2026-11-29 16:37:54 UTC\nCódigo de salida: -15\nDiagnóstico: cancelado por solicitud del usuario'; stderr=''
+PASS: Trabajo remoto cancelado y consultado localmente
+
+========================================================================
+TC-205 - Trabajo local consultado por TCP
+========================================================================
+CLI ['run', '--', 'true']: rc=0; stdout='Trabajo creado y enviado a ejecución con ID: 0e44f5ea'; stderr=''
+CLI ['--host', '127.0.0.1', '--port', '39104', 'status', '0e44f5ea']: rc=0; stdout='ID: 0e44f5ea\nEstado: SUCCEEDED\nComando: true\nRecibido: 2026-11-29 16:37:55 UTC\nInicio: 2026-11-29 16:37:55 UTC\nFin: 2026-11-29 16:37:55 UTC\nCódigo de salida: 0'; stderr=''
+PASS: Trabajo local consultado por TCP
+
+========================================================================
+TC-206 - Cancelación repetida controlada
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'cancel', '01a7a4d1']: rc=1; stdout=''; stderr="Error en la operación 'cancel':\n  • Causa: La cancelación de este trabajo ya fue solicitada (estado CANCELED).\n  • Acción sugerida: Consulte el estado del trabajo con 'jobsy status'."
+CLI ['--host', '127.0.0.1', '--port', '39104', 'status', '01a7a4d1']: rc=0; stdout='ID: 01a7a4d1\nEstado: CANCELED\nComando: sleep 30\nRecibido: 2026-11-29 16:37:54 UTC\nInicio: 2026-11-29 16:37:54 UTC\nFin: 2026-11-29 16:37:54 UTC\nCódigo de salida: -15\nDiagnóstico: cancelado por solicitud del usuario'; stderr=''
+PASS: Cancelación repetida controlada
+
+========================================================================
+TC-207 - ID inexistente devuelve error controlado
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'status', '00000000-0000-0000-0000-000000000000']: rc=1; stdout=''; stderr="Error en la operación 'status':\n  • Causa: No existe un trabajo con ese identificador.\n  • Acción sugerida: Consulte los identificadores con 'jobsy list --full-id'."
+PASS: ID inexistente devuelve error controlado
+
+========================================================================
+TC-208 - ID inválido devuelve error controlado
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'status', 'zzzzzzzz']: rc=1; stdout=''; stderr="Error en la operación 'status':\n  • Causa: job_id debe ser un UUID o un prefijo hexadecimal de 8 a 32 caracteres.\n  • Acción sugerida: Consulte jobsy list --full-id."
+PASS: ID inválido devuelve error controlado
+
+========================================================================
+TC-209 - JOBSY_HOST y JOBSY_PORT seleccionan TCP
+========================================================================
+CLI ['list']: rc=0; stdout='ID: 32e89775 | Estado: SUCCEEDED | Comando: bash -c printf "hola remoto\\n"; printf "error de prueba\\n" >&2\nID: 01a7a4d1 | Estado: CANCELED | Comando: sleep 30\nID: 0e44f5ea | Estado: SUCCEEDED | Comando: true'; stderr=''
+PASS: JOBSY_HOST y JOBSY_PORT seleccionan TCP
+
+========================================================================
+TC-210 - Opciones explícitas prevalecen sobre entorno
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'health']: rc=0; stdout='=== Resumen de Salud de Jobsy ===\nServicio Activo: Sí\n\n--- Trabajos en Ejecución (0) ---\n  Ninguno\n\n--- Trabajos en Cola (0) ---\n  Ninguno\n\n--- Errores Recientes (0) ---\n  Ninguno'; stderr=''
+PASS: Opciones explícitas prevalecen sobre entorno
+
+========================================================================
+TC-211 - Servidor no disponible devuelve error controlado
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '40686', 'health']: rc=1; stdout=''; stderr="Error en la operación 'health':\n  • Causa: No se pudo comunicar con 127.0.0.1:40686.\n  • Acción sugerida: Verifique que el daemon tenga --listen-host, que la IP esté permitida (--allow-cidr) y que ambos equipos estén en la misma red privada."
+PASS: Servidor no disponible devuelve error controlado
+
+========================================================================
+TC-212 - Puerto explícito inválido devuelve error de sintaxis
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '0', 'health']: rc=2; stdout=''; stderr='usage: jobsy [-h] [--host HOST] [--port PORT]\n             {run,list,status,cancel,output,health} ...\njobsy: error: --port debe estar entre 1 y 65535.'
+CLI ['--host', '127.0.0.1', '--port', '65536', 'health']: rc=2; stdout=''; stderr='usage: jobsy [-h] [--host HOST] [--port PORT]\n             {run,list,status,cancel,output,health} ...\njobsy: error: --port debe estar entre 1 y 65535.'
+CLI ['--host', '127.0.0.1', '--port', 'abc', 'health']: rc=2; stdout=''; stderr="usage: jobsy [-h] [--host HOST] [--port PORT]\n             {run,list,status,cancel,output,health} ...\njobsy: error: argument --port: invalid int value: 'abc'"
+PASS: Puerto explícito inválido devuelve error de sintaxis
+
+========================================================================
+TC-213 - JOBSY_PORT no numérico sin traceback
+========================================================================
+CLI ['health']: rc=2; stdout=''; stderr="usage: jobsy [-h] [--host HOST] [--port PORT]\n             {run,list,status,cancel,output,health} ...\njobsy: error: JOBSY_PORT no es válido ('abc'): use un entero entre 1 y 65535 o indique --port."
+PASS: JOBSY_PORT no numérico sin traceback
+
+========================================================================
+TC-214 - Daemon permanece operativo tras errores
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '39104', 'health']: rc=0; stdout='=== Resumen de Salud de Jobsy ===\nServicio Activo: Sí\n\n--- Trabajos en Ejecución (0) ---\n  Ninguno\n\n--- Trabajos en Cola (0) ---\n  Ninguno\n\n--- Errores Recientes (0) ---\n  Ninguno'; stderr=''
+CLI ['health']: rc=0; stdout='=== Resumen de Salud de Jobsy ===\nServicio Activo: Sí\n\n--- Trabajos en Ejecución (0) ---\n  Ninguno\n\n--- Trabajos en Cola (0) ---\n  Ninguno\n\n--- Errores Recientes (0) ---\n  Ninguno'; stderr=''
+PASS: Daemon permanece operativo tras errores
+
+Consola daemon:
+[2026-11-29 16:37:52.349 UTC] [INFO] [Job: -] Iniciando sesión de daemon con ID: 983a0bad-6170-4ede-8576-b95320c25898
+[2026-11-29 16:37:52.349 UTC] [INFO] [Job: -] Servidor Jobsy activo escuchando en /tmp/jobsy-qa135-cli-qgx5icat/qa.sock
+[2026-11-29 16:37:52.360 UTC] [INFO] [Job: -] Acceso remoto habilitado en 127.0.0.1:39104 (redes permitidas: 127.0.0.1/32)
+[2026-11-29 16:37:52.504 UTC] [INFO] [Job: -] Recibida solicitud IPC 'health' [ReqID: f3854f8c]
+[2026-11-29 16:37:52.763 UTC] [INFO] [Job: 32e89775-701f-4992-907a-6ef5b08b68a0] Trabajo creado en memoria con comando: bash (2 argumentos, no registrados)
+[2026-11-29 16:37:52.764 UTC] [INFO] [Job: 32e89775-701f-4992-907a-6ef5b08b68a0] Solicitud v1 'run' procesada para comando: bash (2 argumentos, no registrados) [ReqID: cli-9195354a10c6]
+[2026-11-29 16:37:52.764 UTC] [INFO] [Job: 32e89775-701f-4992-907a-6ef5b08b68a0] Iniciando ejecución de comando: bash (2 argumentos, no registrados)
+[2026-11-29 16:37:52.769 UTC] [INFO] [Job: 32e89775-701f-4992-907a-6ef5b08b68a0] Trabajo finalizado con estado exitoso (exit_code=0)
+[2026-11-29 16:37:53.151 UTC] [INFO] [Job: -] Recibida solicitud IPC 'list' [ReqID: d35bb673]
+[2026-11-29 16:37:53.599 UTC] [INFO] [Job: -] Recibida solicitud IPC 'status' [ReqID: 42777ffa]
+[2026-11-29 16:37:54.031 UTC] [INFO] [Job: -] Recibida solicitud IPC 'output' [ReqID: b7e350a4]
+[2026-11-29 16:37:54.446 UTC] [INFO] [Job: 01a7a4d1-c39d-4810-a26e-b8ce6b9bfb56] Trabajo creado en memoria con comando: sleep (1 argumento, no registrados)
+[2026-11-29 16:37:54.446 UTC] [INFO] [Job: 01a7a4d1-c39d-4810-a26e-b8ce6b9bfb56] Solicitud v1 'run' procesada para comando: sleep (1 argumento, no registrados) [ReqID: cli-9a21e919f83d]
+[2026-11-29 16:37:54.446 UTC] [INFO] [Job: 01a7a4d1-c39d-4810-a26e-b8ce6b9bfb56] Iniciando ejecución de comando: sleep (1 argumento, no registrados)
+[2026-11-29 16:37:54.709 UTC] [INFO] [Job: 01a7a4d1-c39d-4810-a26e-b8ce6b9bfb56] Trabajo cancelado por el usuario
+[2026-11-29 16:37:54.709 UTC] [INFO] [Job: 01a7a4d1-c39d-4810-a26e-b8ce6b9bfb56] Solicitud v1 'cancel' procesada [ReqID: cli-79b869ea4192]
+[2026-11-29 16:37:54.749 UTC] [INFO] [Job: 01a7a4d1-c39d-4810-a26e-b8ce6b9bfb56] Trabajo finalizado con estado fallido (exit_code=-15)
+[2026-11-29 16:37:54.868 UTC] [INFO] [Job: -] Recibida solicitud IPC 'status' [ReqID: 0f8f054e]
+[2026-11-29 16:37:55.049 UTC] [INFO] [Job: -] Recibida solicitud IPC 'run' [ReqID: 57c0311a]
+[2026-11-29 16:37:55.049 UTC] [INFO] [Job: 0e44f5ea-e777-4c09-b37d-3b89808d5e81] Trabajo creado en memoria con comando: true (0 argumentos, no registrados)
+[2026-11-29 16:37:55.050 UTC] [INFO] [Job: 0e44f5ea-e777-4c09-b37d-3b89808d5e81] Solicitud 'run' procesada con éxito para comando: true (0 argumentos, no registrados) [ReqID: 57c0311a]
+[2026-11-29 16:37:55.050 UTC] [INFO] [Job: 0e44f5ea-e777-4c09-b37d-3b89808d5e81] Iniciando ejecución de comando: true (0 argumentos, no registrados)
+[2026-11-29 16:37:55.053 UTC] [INFO] [Job: 0e44f5ea-e777-4c09-b37d-3b89808d5e81] Trabajo finalizado con estado exitoso (exit_code=0)
+[2026-11-29 16:37:57.192 UTC] [INFO] [Job: -] Recibida solicitud IPC 'health' [ReqID: 00a7e5cd]
+[2026-11-29 16:37:57.196 UTC] [WARNING] [Job: -] Señal de apagado recibida (SIGINT/SIGTERM).
+[2026-11-29 16:37:57.393 UTC] [INFO] [Job: -] Deteniendo recepción de trabajos y finalizando procesos activos...
+[2026-11-29 16:37:57.542 UTC] [INFO] [Job: -] Acceso remoto detenido.
+[2026-11-29 16:37:57.543 UTC] [INFO] [Job: -] Finalizando sesión de daemon con ID: 983a0bad-6170-4ede-8576-b95320c25898 (clean=True)
+[2026-11-29 16:37:57.543 UTC] [INFO] [Job: -] Servicio detenido completamente.
+[2026-11-29 16:37:57.543 UTC] [INFO] [Job: -] Servicio detenido completamente.
+
+
+========================================================================
+Comprobaciones contabilizadas: 19
+PASS: 19
+FAIL: 0
+RESULTADO GENERAL: PASS
+========================================================================
+Script exit code: 0
