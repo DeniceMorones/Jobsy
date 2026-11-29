@@ -9,7 +9,7 @@ import socket
 import threading
 
 from src.daemon.dispatcher import dispatch
-from src.daemon.logger import logger
+from src.daemon.logger import logger, describe_exception
 from src.protocol.messages import (
     IdleTimeout, MessageReader, ProtocolError, decode_body, error_response,
     send_message, validate_request)
@@ -98,7 +98,6 @@ class RemoteListener:
                 logger.log("WARNING", f"Conexión remota rechazada desde {ip}: {reason}.")
                 self._reject_busy(conn)
                 continue
-            logger.log("INFO", f"Conexión remota aceptada desde {ip}.")
             worker = threading.Thread(target=self._serve, args=(conn, ip), name=f"jobsy-remote-{ip}", daemon=True)
             with self._lock:
                 self._workers.add(worker)
@@ -162,6 +161,6 @@ class RemoteListener:
         except (OSError, ConnectionError, TimeoutError):
             logger.log("INFO", f"Conexión remota de {ip} terminó de forma abrupta.")   # RF-22
         except Exception as error:
-            logger.log("ERROR", f"Error inesperado en conexión remota de {ip}: {type(error).__name__}")
+            logger.log("ERROR", f"Error inesperado en conexión remota de {ip}: {describe_exception(error)}")
         finally:
             self._release(conn)

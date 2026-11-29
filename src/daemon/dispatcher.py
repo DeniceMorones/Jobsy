@@ -7,7 +7,7 @@ códigos estables con causas sanitizadas: nunca se reflejan tracebacks, rutas ni
 """
 import signal
 
-from src.daemon.logger import logger, describe_command
+from src.daemon.logger import logger, describe_command, describe_exception
 from src.daemon.scheduler import QueueFullError
 from src.protocol.messages import ok_response, error_response
 
@@ -111,7 +111,7 @@ def _error_for(manager, request, error):
         else:
             code, cause = "INVALID_REQUEST", "La solicitud no es válida para el estado actual del servicio."
             suggestion = "Revise los parámetros e intente de nuevo."
-            logger.log("WARNING", f"Solicitud v1 '{operation}' rechazada: {message} [ReqID: {rid}]")
+            logger.log("WARNING", f"Solicitud v1 '{operation}' rechazada: {describe_exception(error)} [ReqID: {rid}]")
     elif manager.storage_error is not None:
         code, cause = "STORAGE_ERROR", STORAGE_ERROR_TEXT
         suggestion = "Consulte la bitácora del servicio y reinicie el daemon."
@@ -123,5 +123,5 @@ def _error_for(manager, request, error):
         suggestion = "Consulte la bitácora del servicio."
         close = True
         logger.log("ERROR", f"Excepción procesando solicitud v1 '{operation}' [ReqID: {rid}]: "
-                            f"{type(error).__name__}: {message}")
+                            f"{describe_exception(error)}")
     return error_response(rid, code, operation, cause, suggestion), close

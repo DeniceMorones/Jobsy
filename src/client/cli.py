@@ -15,6 +15,18 @@ from src.protocol.messages import (
     new_request_id, send_message, validate_response, RESPONSE_TIMEOUT)
 
 DEFAULT_REMOTE_PORT = 8765
+
+
+def _env_port():
+    """Lee JOBSY_PORT sin lanzar excepciones. Devuelve (puerto, texto_inválido)."""
+    raw = os.environ.get("JOBSY_PORT")
+    if raw is None or not raw.strip():
+        return None, None
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        return None, raw
+    return (value, None) if 1 <= value <= 65535 else (None, raw)
 CONNECT_TIMEOUT = 5.0
 
 def build_parser():
@@ -26,7 +38,7 @@ def build_parser():
     # RF-18: acceso remoto opcional. Sin --host se usa el socket Unix local, igual que siempre.
     parser.add_argument("--host", default=os.environ.get("JOBSY_HOST"),
                         help="IP del daemon remoto en la red privada (o variable JOBSY_HOST)")
-    parser.add_argument("--port", type=int, default=int(os.environ.get("JOBSY_PORT", DEFAULT_REMOTE_PORT)),
+    parser.add_argument("--port", type=int, default=None,
                         help=f"Puerto del daemon remoto (predeterminado: {DEFAULT_REMOTE_PORT}, o JOBSY_PORT)")
 
     subparsers = parser.add_subparsers(dest="subcommand", help="Comandos disponibles")
@@ -138,6 +150,12 @@ def main(argv=None, *, split_command_string=True):
         sys.exit(2)  # código de salida 2 indica error de sintaxis
 
     args = parser.parse_args(argv)
+    # JOBSY_PORT solo importa en modo remoto; un valor inválido nunca afecta al modo local ni a la ayuda.
+    if args.port is None:
+        env_port, invalid = _env_port()
+        if args.host and invalid is not None:
+            parser.error(f"JOBSY_PORT no es válido ({invalid!r}): use un entero entre 1 y 65535 o indique --port.")
+        args.port = env_port or DEFAULT_REMOTE_PORT
     if args.host and not 1 <= args.port <= 65535:
         parser.error("--port debe estar entre 1 y 65535.")
 
