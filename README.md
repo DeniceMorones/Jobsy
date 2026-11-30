@@ -16,7 +16,7 @@ Jobsy es una herramienta para Linux que permite administrar la ejecución de tar
 10. [Documentación importante](#documentación-importante)
 11. [Estado del proyecto](#estado-del-proyecto)
 
-## 🎯 Propósito
+## Propósito
 
 Desarrollar una herramienta sencilla para:
 
@@ -26,7 +26,7 @@ Desarrollar una herramienta sencilla para:
 - Conservar el historial de ejecución y recuperarse de interrupciones.
 - Administrar trabajos de forma remota sobre redes privadas autorizadas.
 
-## ✨ Funcionalidades implementadas
+## Funcionalidades implementadas
 
 - **Cola FIFO y concurrencia (Avance 2.1):** hasta 3 procesos principales simultáneos y 100 trabajos en espera por defecto. Límites configurables y rechazo de solicitudes cuando se agota la capacidad.
 - **Persistencia y recuperación (Avance 2.2):** almacenamiento SQLite y recuperación conservadora, sin reejecución automática de trabajos.
@@ -35,21 +35,21 @@ Desarrollar una herramienta sencilla para:
 - **Observabilidad:** consulta del estado del daemon mediante `jobsy health` y registro de eventos en bitácoras.
 - **Administración de trabajos:** UUID persistente e IDs cortos en la CLI, con estados `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED` y `CANCELED`.
 
-## 👥 Integrantes
+## Integrantes
 
 - **Gomez Rubio Alexia:** alexia.gomez5516@alumnos.udg.mx
 - **Ibarra Bravo Jocelyn Naomi:** jocelyn.ibarra4401@alumnos.udg.mx
 - **Lopez Fletes Benjamin:** benjamin.lopez4157@alumnos.udg.mx
 - **Rico Morones Denice Estefania:** denice.rico4211@alumnos.udg.mx
 
-## 🎭 Asignación de roles
+## Asignación de roles
 
 - **Arquitectura:** Benjamin Lopez Fletes.
 - **Project Management & Backend:** Jocelyn Naomi Ibarra Bravo.
 - **Backend Development:** Denice Estefania Rico Morones.
 - **QA y Certificación:** Alexia Gomez Rubio.
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 El proyecto está organizado modularmente dentro de `src/`.
 
@@ -74,7 +74,7 @@ El proyecto está organizado modularmente dentro de `src/`.
 | `src/protocol/validation.py` | Validación estructural de argumentos, sin autorización ni sanitización de shell. |
 | `src/protocol/job_ids.py` | Presentación de IDs cortos y resolución de prefijos únicos. |
 
-## 💻 Instalación
+## Instalación
 
 **Entorno de referencia:** Ubuntu 26.04.1 LTS sobre WSL2 con Python 3.14.4. Python >=3.10 es el mínimo declarado, pero no se verificó en esta tarea. No se certifican Linux nativo ni otras distribuciones.
 
@@ -97,7 +97,7 @@ python -m pip install -e .
 
 La instalación editable (`-e .`) refleja los cambios del código del clon y registra los comandos en `.venv/bin`. Para una instalación normal, utiliza `python -m pip install .`.
 
-## 🚀 Inicio rápido
+## Inicio rápido
 
 Antes de iniciar el daemon, comprueba que no exista un servicio o socket previo. Si existe `/tmp/jobsy.sock`, **no inicies otro daemon ni elimines el socket**; consulta con su operador.
 
@@ -158,7 +158,7 @@ La búsqueda incluye el historial recuperado, sin migrar sus registros.
 Para usar prefijos se necesita el daemon actualizado; coordina su reinicio con
 el operador. Actualizar una instalación editable no recarga un daemon ya activo.
 
-## ⚠️ Advertencias importantes
+## Advertencias importantes
 
 - Una solicitud aceptada no garantiza que el proceso termine correctamente; verifica su estado y resultados.
 - La cancelación activa no libera la reserva hasta confirmar la finalización y recolección del proceso.
@@ -171,7 +171,7 @@ el operador. Actualizar una instalación editable no recarga un daemon ya activo
 Consulta la [guía de usuario](docs/user-guide/README.md) antes de realizar operaciones de configuración, recuperación o diagnóstico.
 
 
-## 📚 Documentación importante
+## Documentación importante
 
 - [Guía de usuario](docs/user-guide/README.md): instalación, comandos, configuración remota, protocolo y solución de problemas.
 - [Guía Técnica](docs/technical-guide/Guia_Tecnica.md): Guía técnica de Jobsy
@@ -183,7 +183,7 @@ Consulta la [guía de usuario](docs/user-guide/README.md) antes de realizar oper
 - [ADR-007: Cancelación](docs/technical-guide/ADR-007-Cancelacion.md).
 
 
-## 📌 Estado del proyecto
+## Estado del proyecto
 
 Jobsy incorpora ejecución concurrente, cola acotada, persistencia SQLite, recuperación conservadora, socket Unix configurable y transporte remoto TCP v1 para redes privadas.
 
