@@ -1,7 +1,5 @@
 # Evidencia de Gestión — Jobsy
 
-Nov 25, 2026 · @Naomi
-
 ## 1. Datos generales del proyecto
 
 Este documento reúne la evidencia de cómo se gestionó y coordinó el proyecto Jobsy durante los Avances 1, 2 y 3.
