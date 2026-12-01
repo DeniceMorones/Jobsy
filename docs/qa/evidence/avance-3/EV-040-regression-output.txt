@@ -1,0 +1,171 @@
+
+========================================================================
+JOBSY - BATERIA UNIFICADA DE QA
+========================================================================
+Repositorio: /mnt/e/Alexia/Sistemas Avanzados/Jobsy
+Rama: alexia-test-pr135
+Commit: efc1cfa
+Python: 3.14.4
+Sistema: Linux 6.18.33.2-microsoft-standard-WSL2
+Scripts descubiertos: 29
+
+Exclusiones explícitas:
+  - test_cancellation.py
+  - test_cli_behavior.py
+  - test_ipc_robustness.py
+  - test_process_behavior.py
+  - test_queue_ipc.py
+  - test_service_shutdown.py
+
+========================================================================
+TC-147 - BATERIA DISPONIBLE MEDIANTE UN SOLO COMANDO
+========================================================================
+Scripts incluidos:
+  - test_cancel_grace.py
+  - test_clean_installation.py
+  - test_cleanup_isolation.py
+  - test_duplicate_requests.py
+  - test_entry_points.py
+  - test_health_summary.py
+  - test_ipc_flow.py
+  - test_ipc_multiple_jobs.py
+  - test_job_manager.py
+  - test_network_protocol_v1.py
+  - test_output_behavior.py
+  - test_process_group_cancellation.py
+  - test_queue_observability.py
+  - test_queue_processes.py
+  - test_recovery_behavior.py
+  - test_remote_cli.py
+  - test_remote_concurrency.py
+  - test_remote_performance.py
+  - test_remote_security.py
+  - test_remote_server_config.py
+  - test_repeated_cancellation.py
+  - test_request_logging.py
+  - test_resource_stress.py
+  - test_scheduler.py
+  - test_short_job_ids.py
+  - test_socket_cli_contract.py
+  - test_socket_config.py
+  - test_socket_integration.py
+  - test_structured_errors.py
+
+PASS: La batería descubre automáticamente los scripts de prueba disponibles.
+PASS: La batería puede iniciarse mediante 'python test/run_qa_suite.py'.
+
+========================================================================
+EJECUCION DE LA BATERIA
+========================================================================
+[01/29] Ejecutando test_cancel_grace.py ...
+    PASS (2.11 s)
+[02/29] Ejecutando test_clean_installation.py ...
+    PASS (4.99 s)
+[03/29] Ejecutando test_cleanup_isolation.py ...
+    PASS (0.20 s)
+[04/29] Ejecutando test_duplicate_requests.py ...
+    PASS (0.77 s)
+[05/29] Ejecutando test_entry_points.py ...
+    PASS (0.24 s)
+[06/29] Ejecutando test_health_summary.py ...
+    PASS (1.55 s)
+[07/29] Ejecutando test_ipc_flow.py ...
+    PASS (1.39 s)
+[08/29] Ejecutando test_ipc_multiple_jobs.py ...
+    PASS (1.89 s)
+[09/29] Ejecutando test_job_manager.py ...
+    PASS (0.16 s)
+[10/29] Ejecutando test_network_protocol_v1.py ...
+    PASS (0.48 s)
+[11/29] Ejecutando test_output_behavior.py ...
+    PASS (1.72 s)
+[12/29] Ejecutando test_process_group_cancellation.py ...
+    PASS (1.25 s)
+[13/29] Ejecutando test_queue_observability.py ...
+    PASS (1.81 s)
+[14/29] Ejecutando test_queue_processes.py ...
+    PASS (0.47 s)
+[15/29] Ejecutando test_recovery_behavior.py ...
+    PASS (2.03 s)
+[16/29] Ejecutando test_remote_cli.py ...
+    PASS (5.01 s)
+[17/29] Ejecutando test_remote_concurrency.py ...
+    PASS (16.40 s)
+[18/29] Ejecutando test_remote_performance.py ...
+    PASS (6.37 s)
+[19/29] Ejecutando test_remote_security.py ...
+    PASS (2.66 s)
+[20/29] Ejecutando test_remote_server_config.py ...
+    PASS (1.86 s)
+[21/29] Ejecutando test_repeated_cancellation.py ...
+    PASS (1.44 s)
+[22/29] Ejecutando test_request_logging.py ...
+    PASS (1.64 s)
+[23/29] Ejecutando test_resource_stress.py ...
+    PASS (4.27 s)
+[24/29] Ejecutando test_scheduler.py ...
+    PASS (1.08 s)
+[25/29] Ejecutando test_short_job_ids.py ...
+    PASS (3.39 s)
+[26/29] Ejecutando test_socket_cli_contract.py ...
+    PASS (2.62 s)
+[27/29] Ejecutando test_socket_config.py ...
+    PASS (0.62 s)
+[28/29] Ejecutando test_socket_integration.py ...
+    PASS (0.87 s)
+[29/29] Ejecutando test_structured_errors.py ...
+    PASS (0.53 s)
+
+========================================================================
+TC-148 - LOS SCRIPTS DE QA FINALIZAN CORRECTAMENTE
+========================================================================
+PASS: Los 29 scripts de la batería finalizaron con código 0.
+
+========================================================================
+TC-149 - RESULTADO AGREGADO DE LA BATERIA
+========================================================================
+Scripts ejecutados: 29
+PASS: 29
+FAIL: 0
+TIMEOUT: 0
+Duración total: 69.82 s
+
+========================================================================
+RESUMEN POR SCRIPT
+========================================================================
+PASS        2.11 s  test_cancel_grace.py
+PASS        4.99 s  test_clean_installation.py
+PASS        0.20 s  test_cleanup_isolation.py
+PASS        0.77 s  test_duplicate_requests.py
+PASS        0.24 s  test_entry_points.py
+PASS        1.55 s  test_health_summary.py
+PASS        1.39 s  test_ipc_flow.py
+PASS        1.89 s  test_ipc_multiple_jobs.py
+PASS        0.16 s  test_job_manager.py
+PASS        0.48 s  test_network_protocol_v1.py
+PASS        1.72 s  test_output_behavior.py
+PASS        1.25 s  test_process_group_cancellation.py
+PASS        1.81 s  test_queue_observability.py
+PASS        0.47 s  test_queue_processes.py
+PASS        2.03 s  test_recovery_behavior.py
+PASS        5.01 s  test_remote_cli.py
+PASS       16.40 s  test_remote_concurrency.py
+PASS        6.37 s  test_remote_performance.py
+PASS        2.66 s  test_remote_security.py
+PASS        1.86 s  test_remote_server_config.py
+PASS        1.44 s  test_repeated_cancellation.py
+PASS        1.64 s  test_request_logging.py
+PASS        4.27 s  test_resource_stress.py
+PASS        1.08 s  test_scheduler.py
+PASS        3.39 s  test_short_job_ids.py
+PASS        2.62 s  test_socket_cli_contract.py
+PASS        0.62 s  test_socket_config.py
+PASS        0.87 s  test_socket_integration.py
+PASS        0.53 s  test_structured_errors.py
+
+========================================================================
+RESULTADO GENERAL
+========================================================================
+PASS: La batería completa puede ejecutarse mediante un único comando.
+RESULTADO GENERAL: PASS
+Runner exit code: 0

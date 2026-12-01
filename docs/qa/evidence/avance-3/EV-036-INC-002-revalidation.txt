@@ -1,0 +1,64 @@
+INC-002 - Revalidacion
+PR #135
+Commit evaluado: b28405d
+Commit integracion: aa4ca50
+Fecha UTC: Sun Nov 29 16:58:03 UTC 2026
+
+=== Prueba A - Cliente remoto ===
+usage: jobsy [-h] [--host HOST] [--port PORT]
+             {run,list,status,cancel,output,health} ...
+jobsy: error: JOBSY_PORT no es válido ('abc'): use un entero entre 1 y 65535 o indique --port.
+Exit code: 2
+
+=== Prueba B - Cliente local ===
+=== Resumen de Salud de Jobsy ===
+Servicio Activo: Sí
+
+--- Trabajos en Ejecución (0) ---
+  Ninguno
+
+--- Trabajos en Cola (0) ---
+  Ninguno
+
+--- Errores Recientes (0) ---
+  Ninguno
+Exit code: 0
+
+=== Prueba C - Puerto explicito ===
+=== Resumen de Salud de Jobsy ===
+Servicio Activo: Sí
+
+--- Trabajos en Ejecución (0) ---
+  Ninguno
+
+--- Trabajos en Cola (0) ---
+  Ninguno
+
+--- Errores Recientes (0) ---
+  Ninguno
+Exit code: 0
+
+=== Prueba D - Ayuda ===
+usage: jobsy [-h] [--host HOST] [--port PORT]
+             {run,list,status,cancel,output,health} ...
+
+Jobsy: CLI para gestión de trabajos
+
+positional arguments:
+  {run,list,status,cancel,output,health}
+                        Comandos disponibles
+    run                 Ejecuta un trabajo
+    list                Lista los trabajos
+    status              Muestra el estado de un trabajo
+    cancel              Cancela un trabajo
+    output              Muestra stdout y stderr de un trabajo
+    health              Muestra el resumen de salud del servicio y estado de
+                        los trabajos
+
+options:
+  -h, --help            show this help message and exit
+  --host HOST           IP del daemon remoto en la red privada (o variable
+                        JOBSY_HOST)
+  --port PORT           Puerto del daemon remoto (predeterminado: 8765, o
+                        JOBSY_PORT)
+Exit code: 0

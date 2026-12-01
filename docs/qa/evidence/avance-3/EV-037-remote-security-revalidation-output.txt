@@ -1,0 +1,100 @@
+PR #135 — EV-031 — Seguridad y RNF-15
+
+========================================================================
+TC-215 - No registrar argumentos locales
+========================================================================
+CLI ['run', '--', 'echo', 'QA_FAKE_LOCAL_5817']: rc=0; stdout='Trabajo creado y enviado a ejecución con ID: a592bc16\n'; stderr=''
+CLI ['status', 'a592bc16']: rc=0; stdout='ID: a592bc16\nEstado: SUCCEEDED\nComando: echo QA_FAKE_LOCAL_5817\nRecibido: 2026-11-29 17:00:53 UTC\nInicio: 2026-11-29 17:00:53 UTC\nFin: 2026-11-29 17:00:53 UTC\nCódigo de salida: 0\n'; stderr=''
+CLI ['output', 'a592bc16']: rc=0; stdout='QA_FAKE_LOCAL_5817\n'; stderr=''
+Argumento presente en output autorizado, ausente en bitácora
+PASS: No registrar argumentos locales
+
+========================================================================
+TC-216 - No registrar argumentos remotos
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '40212', 'run', '--', 'echo', 'QA_FAKE_REMOTE_5817']: rc=0; stdout='Trabajo creado y enviado a ejecución con ID: 4cd37262\n'; stderr=''
+CLI ['--host', '127.0.0.1', '--port', '40212', 'status', '4cd37262']: rc=0; stdout='ID: 4cd37262\nEstado: SUCCEEDED\nComando: echo QA_FAKE_REMOTE_5817\nRecibido: 2026-11-29 17:00:53 UTC\nInicio: 2026-11-29 17:00:53 UTC\nFin: 2026-11-29 17:00:53 UTC\nCódigo de salida: 0\n'; stderr=''
+CLI ['--host', '127.0.0.1', '--port', '40212', 'output', '4cd37262']: rc=0; stdout='QA_FAKE_REMOTE_5817\n'; stderr=''
+Argumento presente en output autorizado, ausente en bitácora
+PASS: No registrar argumentos remotos
+
+========================================================================
+TC-217 - Sanitizar secretos clave=valor
+========================================================================
+Resultado: DB_PASSWORD=[REDACTADO]
+PASS: Sanitizar secretos clave=valor
+
+========================================================================
+TC-218 - Sanitizar opciones con secretos
+========================================================================
+Resultado: --api-key [REDACTADO]
+PASS: Sanitizar opciones con secretos
+
+========================================================================
+TC-219 - Sanitizar autorización HTTP Bearer
+========================================================================
+Resultado: Authorization=[REDACTADO] [REDACTADO]
+PASS: Sanitizar autorización HTTP Bearer
+
+========================================================================
+TC-220 - Crear jobsy.log con permisos 0600
+========================================================================
+Permisos: 0600
+PASS: Crear jobsy.log con permisos 0600
+
+========================================================================
+TC-221 - Corregir permisos de bitácora existente
+========================================================================
+[2026-11-29 17:00:53.848 UTC] [INFO] [Job: -] QA prueba de permisos
+Permisos: 0600
+PASS: Corregir permisos de bitácora existente
+
+========================================================================
+TC-222 - Usar bitácora de --data-dir
+========================================================================
+Bitácora configurada: /tmp/jobsy-qa135-security-0cz7qutx/allowed/data/jobsy.log
+PASS: Usar bitácora de --data-dir
+
+========================================================================
+TC-223 - Registrar IP autorizada
+========================================================================
+FAIL: AssertionError: No aparece en bitácora: Conexión remota aceptada desde 127.0.0.1
+
+========================================================================
+TC-224 - Rechazar conexión fuera de allowlist
+========================================================================
+CLI ['--host', '127.0.0.1', '--port', '41010', 'health']: rc=1; stdout=''; stderr="Error en la operación 'health':\n  • Causa: No se pudo comunicar con 127.0.0.1:41010.\n  • Acción sugerida: Verifique que el daemon tenga --listen-host, que la IP esté permitida (--allow-cidr) y que ambos equipos estén en la misma red privada.\n"
+PASS: Rechazar conexión fuera de allowlist
+
+========================================================================
+TC-225 - Registrar IP rechazada
+========================================================================
+PASS: Registrar IP rechazada
+
+========================================================================
+TC-226 - Daemon operativo después de rechazo
+========================================================================
+CLI ['health']: rc=0; stdout='=== Resumen de Salud de Jobsy ===\nServicio Activo: Sí\n\n--- Trabajos en Ejecución (0) ---\n  Ninguno\n\n--- Trabajos en Cola (0) ---\n  Ninguno\n\n--- Errores Recientes (0) ---\n  Ninguno\n'; stderr=''
+PASS: Daemon operativo después de rechazo
+
+========================================================================
+TC-227 - Sanitizar respuestas de errores internos
+========================================================================
+[2026-11-29 17:00:59.490 UTC] [ERROR] [Job: -] Excepción procesando solicitud v1 'status' [ReqID: qa-internal]: RuntimeError en test_remote_security.py:198 (mensaje no registrado)
+Respuesta: {'version': 1, 'request_id': 'qa-internal', 'status': 'error', 'code': 'INTERNAL_ERROR', 'operation': 'status', 'cause': 'Ocurrió un error interno al procesar la solicitud.', 'suggestion': 'Consulte la bitácora del servicio.'} close= True
+PASS: Sanitizar respuestas de errores internos
+
+========================================================================
+TC-228 - Evitar secretos en logs de excepciones internas
+========================================================================
+[2026-11-29 17:00:59.491 UTC] [ERROR] [Job: -] Excepción procesando solicitud v1 'status' [ReqID: qa-internal]: RuntimeError en test_remote_security.py:198 (mensaje no registrado)
+Marcador ficticio presente en bitácora: False
+PASS: Evitar secretos en logs de excepciones internas
+
+========================================================================
+Comprobaciones contabilizadas: 14
+PASS: 13
+FAIL: 1
+RESULTADO GENERAL: FAIL
+========================================================================
+Script exit code: 1

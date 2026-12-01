@@ -1,0 +1,10 @@
+[2026-11-29 17:39:06.770 UTC] [INFO] [Job: -] Iniciando sesión de daemon con ID: 136d8308-0409-4e26-849f-0034403af91d
+[2026-11-29 17:39:06.770 UTC] [INFO] [Job: -] Servidor Jobsy activo escuchando en /tmp/jobsy-qa135-ev039.sock
+[2026-11-29 17:39:06.782 UTC] [INFO] [Job: -] Acceso remoto habilitado en 192.168.100.64:8765 (redes permitidas: 192.168.100.151/32)
+[2026-11-29 17:39:10.558 UTC] [INFO] [Job: -] Conexión remota aceptada desde 192.168.100.151.
+[2026-11-29 17:39:18.966 UTC] [WARNING] [Job: -] Señal de apagado recibida (SIGINT/SIGTERM).
+[2026-11-29 17:39:19.001 UTC] [INFO] [Job: -] Deteniendo recepción de trabajos y finalizando procesos activos...
+[2026-11-29 17:39:19.069 UTC] [INFO] [Job: -] Acceso remoto detenido.
+[2026-11-29 17:39:19.070 UTC] [INFO] [Job: -] Finalizando sesión de daemon con ID: 136d8308-0409-4e26-849f-0034403af91d (clean=True)
+[2026-11-29 17:39:19.070 UTC] [INFO] [Job: -] Servicio detenido completamente.
+[2026-11-29 17:39:19.070 UTC] [INFO] [Job: -] Servicio detenido completamente.

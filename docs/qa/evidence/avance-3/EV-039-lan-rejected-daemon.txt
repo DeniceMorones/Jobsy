@@ -1,0 +1,12 @@
+[2026-11-29 17:36:30.642 UTC] [INFO] [Job: -] Iniciando sesión de daemon con ID: 537b9f25-a83c-45b0-9318-2b082849c121
+[2026-11-29 17:36:30.643 UTC] [INFO] [Job: -] Servidor Jobsy activo escuchando en /tmp/jobsy-qa135-ev039.sock
+[2026-11-29 17:36:30.654 UTC] [INFO] [Job: -] Acceso remoto habilitado en 192.168.100.64:8765 (redes permitidas: 127.0.0.1/32)
+[2026-11-29 17:36:34.912 UTC] [WARNING] [Job: -] Conexión remota rechazada: 192.168.100.151 fuera de las redes permitidas.
+[2026-11-29 17:37:01.798 UTC] [INFO] [Job: -] Recibida solicitud IPC 'health' [ReqID: 263405f8]
+[2026-11-29 17:37:54.050 UTC] [WARNING] [Job: -] Conexión remota rechazada: 192.168.100.151 fuera de las redes permitidas.
+[2026-11-29 17:38:52.164 UTC] [WARNING] [Job: -] Señal de apagado recibida (SIGINT/SIGTERM).
+[2026-11-29 17:38:52.180 UTC] [INFO] [Job: -] Deteniendo recepción de trabajos y finalizando procesos activos...
+[2026-11-29 17:38:52.626 UTC] [INFO] [Job: -] Acceso remoto detenido.
+[2026-11-29 17:38:52.626 UTC] [INFO] [Job: -] Finalizando sesión de daemon con ID: 537b9f25-a83c-45b0-9318-2b082849c121 (clean=True)
+[2026-11-29 17:38:52.627 UTC] [INFO] [Job: -] Servicio detenido completamente.
+[2026-11-29 17:38:52.627 UTC] [INFO] [Job: -] Servicio detenido completamente.
