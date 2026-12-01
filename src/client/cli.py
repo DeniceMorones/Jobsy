@@ -9,12 +9,37 @@ import socket
 import argparse
 
 from src.protocol.endpoint import client_socket_path
+from src.protocol.job_ids import short_job_id
+from src.protocol.messages import (
+    IdleTimeout, MessageReader, ProtocolError, build_request, decode_body,
+    new_request_id, send_message, validate_response, RESPONSE_TIMEOUT)
+
+DEFAULT_REMOTE_PORT = 8765
+
+
+def _env_port():
+    """Lee JOBSY_PORT sin lanzar excepciones. Devuelve (puerto, texto_inválido)."""
+    raw = os.environ.get("JOBSY_PORT")
+    if raw is None or not raw.strip():
+        return None, None
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        return None, raw
+    return (value, None) if 1 <= value <= 65535 else (None, raw)
+CONNECT_TIMEOUT = 5.0
 
 def build_parser():
     parser = argparse.ArgumentParser(
         prog='jobsy',
         description="Jobsy: CLI para gestión de trabajos",
     )
+
+    # RF-18: acceso remoto opcional. Sin --host se usa el socket Unix local, igual que siempre.
+    parser.add_argument("--host", default=os.environ.get("JOBSY_HOST"),
+                        help="IP del daemon remoto en la red privada (o variable JOBSY_HOST)")
+    parser.add_argument("--port", type=int, default=None,
+                        help=f"Puerto del daemon remoto (predeterminado: {DEFAULT_REMOTE_PORT}, o JOBSY_PORT)")
 
     subparsers = parser.add_subparsers(dest="subcommand", help="Comandos disponibles")
 
@@ -26,17 +51,20 @@ def build_parser():
     list_parser = subparsers.add_parser("list", help="Lista los trabajos")
     list_parser.add_argument("--status", choices=["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "CANCELED"])
 
+    list_parser.add_argument("--full-id", action="store_true",
+                             help="Muestra los UUID completos en lugar de IDs cortos")
+
     # comando status
     status_parser = subparsers.add_parser("status", help="Muestra el estado de un trabajo")
-    status_parser.add_argument("job_id", help="ID del trabajo")
+    status_parser.add_argument("job_id", help="UUID completo o prefijo hexadecimal único de al menos 8 caracteres")
 
     # comando cancel
     cancel_parser = subparsers.add_parser("cancel", help="Cancela un trabajo")
-    cancel_parser.add_argument("job_id", help="ID del trabajo")
+    cancel_parser.add_argument("job_id", help="UUID completo o prefijo hexadecimal único de al menos 8 caracteres")
     
     # comando output
     output_parser = subparsers.add_parser("output", help="Muestra stdout y stderr de un trabajo")
-    output_parser.add_argument("job_id", help="ID del trabajo")
+    output_parser.add_argument("job_id", help="UUID completo o prefijo hexadecimal único de al menos 8 caracteres")
 
     # comando health
     health_parser = subparsers.add_parser("health", help="Muestra el resumen de salud del servicio y estado de los trabajos")
@@ -57,6 +85,38 @@ def send_ipc_request(payload: dict) -> dict:
         response_data = _recv_all(client_socket)
         return json.loads(response_data.decode("utf-8"))
     
+def send_remote_request(host, port, payload: dict) -> dict:
+    """Envía la petición por TCP con el protocolo v1 y valida la respuesta (RF-18, RF-19)."""
+    action = payload["action"]
+    fields = {k: v for k, v in payload.items() if k != "action" and v is not None}
+    request_id = new_request_id()
+    try:
+        with socket.create_connection((host, port), timeout=CONNECT_TIMEOUT) as sock:
+            send_message(sock, build_request(action, request_id, **fields))
+            body = MessageReader(sock, idle_timeout=RESPONSE_TIMEOUT).read()
+            if body is None:
+                raise ProtocolError("INVALID_RESPONSE", "El servidor cerró la conexión sin responder.",
+                                    "Verifique que el daemon siga activo e intente de nuevo.", operation=action)
+            return validate_response(decode_body(body), request_id)
+    except ProtocolError as error:
+        return {"status": "error", "operation": action, "cause": error.cause, "suggestion": error.suggestion}
+    except IdleTimeout:
+        return {"status": "error", "operation": action,
+                "cause": "El servidor no respondió a tiempo.", "suggestion": "Verifique el daemon y la red."}
+    except (OSError, TimeoutError):
+        return {"status": "error", "operation": action,
+                "cause": f"No se pudo comunicar con {host}:{port}.",
+                "suggestion": "Verifique que el daemon tenga --listen-host, que la IP esté permitida (--allow-cidr) "
+                              "y que ambos equipos estén en la misma red privada."}
+
+
+def send_request(args, payload: dict) -> dict:
+    """Transporte único para todos los comandos: remoto si hay --host, local en caso contrario."""
+    if getattr(args, "host", None):
+        return send_remote_request(args.host, args.port, payload)
+    return send_ipc_request(payload)
+
+
 def _recv_all(sock):
     chunks = []
     while True:
@@ -90,6 +150,14 @@ def main(argv=None, *, split_command_string=True):
         sys.exit(2)  # código de salida 2 indica error de sintaxis
 
     args = parser.parse_args(argv)
+    # JOBSY_PORT solo importa en modo remoto; un valor inválido nunca afecta al modo local ni a la ayuda.
+    if args.port is None:
+        env_port, invalid = _env_port()
+        if args.host and invalid is not None:
+            parser.error(f"JOBSY_PORT no es válido ({invalid!r}): use un entero entre 1 y 65535 o indique --port.")
+        args.port = env_port or DEFAULT_REMOTE_PORT
+    if args.host and not 1 <= args.port <= 65535:
+        parser.error("--port debe estar entre 1 y 65535.")
 
     try:
         if args.subcommand == "run":
@@ -99,29 +167,30 @@ def main(argv=None, *, split_command_string=True):
             else:
                 command_list = raw_command
 
-            res = send_ipc_request({"action": "run", "command": command_list})
+            res = send_request(args, {"action": "run", "command": command_list})
             if res["status"] == "ok":
-                print(f"Trabajo creado y enviado a ejecución con ID: {res['job_id']}")
+                print(f"Trabajo creado y enviado a ejecución con ID: {short_job_id(res['job_id'])}")
                 sys.exit(0)
             else:
                 handle_error_response(res)
 
         elif args.subcommand == "list":
-            res = send_ipc_request({"action": "list", "status": args.status})
+            res = send_request(args, {"action": "list", "status": args.status})
             if res["status"] == "ok":
                 jobs = res["jobs"]
                 if not jobs:
                     print("No se encontraron trabajos.")
                 else:
                     for j in jobs:
-                        print(f"ID: {j['id']} | Estado: {j['status']} | Comando: {' '.join(j['command'])}")
+                        display_id = j['id'] if args.full_id else short_job_id(j['id'])
+                        print(f"ID: {display_id} | Estado: {j['status']} | Comando: {' '.join(j['command'])}")
                 sys.exit(0)
             else:
                 handle_error_response(res)
 
         #rf-24: Resumen de salud del servicio y estado de los trabajos
         elif args.subcommand == "health":
-                res = send_ipc_request({"action": "health"})
+                res = send_request(args, {"action": "health"})
                 if res["status"] == "ok":
                     h = res["health"]
                     print(f"=== Resumen de Salud de Jobsy ===")
@@ -133,30 +202,30 @@ def main(argv=None, *, split_command_string=True):
                         print("  Ninguno")
                     else:
                         for j in h['running_jobs']:
-                            print(f"  ID: {j['id']} | Comando: {' '.join(j['command'])} | Inicio: {j['started_at']}")
+                            print(f"  ID: {short_job_id(j['id'])} | Comando: {' '.join(j['command'])} | Inicio: {j['started_at']}")
 
                     print(f"\n--- Trabajos en Cola ({h['queued_count']}) ---")
                     if not h['queued_jobs']:
                         print("  Ninguno")
                     else:
                         for j in h['queued_jobs']:
-                            print(f"  ID: {j['id']} | Comando: {' '.join(j['command'])} | Recibido: {j['received_at']}")
+                            print(f"  ID: {short_job_id(j['id'])} | Comando: {' '.join(j['command'])} | Recibido: {j['received_at']}")
 
                     print(f"\n--- Errores Recientes ({h['recent_errors_count']}) ---")
                     if not h['recent_errors']:
                         print("  Ninguno")
                     else:
                         for j in h['recent_errors']:
-                            print(f"  ID: {j['id']} | Comando: {' '.join(j['command'])} | Código: {j['exit_code']} | Fin: {j['finished_at']}")
+                            print(f"  ID: {short_job_id(j['id'])} | Comando: {' '.join(j['command'])} | Código: {j['exit_code']} | Fin: {j['finished_at']}")
                     sys.exit(0)
                 else:
                     handle_error_response(res)
 
         elif args.subcommand == "status":
-            res = send_ipc_request({"action": "status", "job_id": args.job_id})
+            res = send_request(args, {"action": "status", "job_id": args.job_id})
             if res["status"] == "ok":
                 j = res["job"]
-                print(f"ID: {j['id']}")
+                print(f"ID: {short_job_id(j['id'])}")
                 print(f"Estado: {j['status']}")
                 print(f"Comando: {' '.join(j['command'])}")
                 print(f"Recibido: {j['received_at']}")
@@ -170,16 +239,16 @@ def main(argv=None, *, split_command_string=True):
                 handle_error_response(res)
 
         elif args.subcommand == "cancel":
-            res = send_ipc_request({"action": "cancel", "job_id": args.job_id})
+            res = send_request(args, {"action": "cancel", "job_id": args.job_id})
             if res["status"] == "ok":
-                print(f"Cancelando trabajo con ID: {res['job_id']}")
+                print(f"Cancelando trabajo con ID: {short_job_id(res['job_id'])}")
                 print(f"Estado actual: {res['job_status']}")
                 sys.exit(0)
             else:
                 handle_error_response(res)
         
         elif args.subcommand == "output":
-            res = send_ipc_request({"action": "output", "job_id": args.job_id})
+            res = send_request(args, {"action": "output", "job_id": args.job_id})
             if res["status"] == "ok":
                 sys.stdout.write(res["stdout"])
                 sys.stderr.write(res["stderr"])
