@@ -124,12 +124,15 @@ Sustituye `ID_DEVUELTO` por el ID corto del trabajo propio; también se acepta e
 
 ### Ejecución remota por red privada (TCP v1)
 
+Consulta la [guía de usuario](docs/user-guide/README.md) para ver los pasos completos de red, WSL2 (`mirrored`) y firewall entre equipos.
+
 Para habilitar el acceso remoto en el equipo servidor (usando una IP privada válida y una red permitida):
 
 ```bash
 jobsy-daemon --data-dir /tmp/jobsy-demo --socket-path /tmp/jobsy-demo.sock \
   --listen-host 192.168.1.50 --allow-cidr 192.168.1.0/24
 ```
+*(Reemplaza `192.168.1.50` y `192.168.1.0/24` con los valores necesarios)*
 
 Desde un cliente en la red permitida (puerto por defecto `8765`), puedes usar `--host` o `JOBSY_HOST`:
 
@@ -140,7 +143,6 @@ export JOBSY_PORT=8765
 jobsy list
 ```
 
-Consulta la [guía de usuario](docs/user-guide/README.md) para ver los pasos completos de red, WSL2 (`mirrored`) y firewall entre equipos.
 
 La forma histórica `python3 -m src.daemon.server` también está disponible desde la raíz del repositorio. **No ejecutes ambas formas simultáneamente para la misma instancia.**
 
